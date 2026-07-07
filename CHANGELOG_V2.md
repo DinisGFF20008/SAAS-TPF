@@ -4,6 +4,38 @@ Objectif de cette version : passer du prototype a un logiciel testable
 quotidiennement par les operateurs de la bascule, sans casser les fonctionnalites
 existantes.
 
+## Correctif : ecran d'erreur generique au demarrage
+
+Cause racine identifiee et corrigee : le middleware (execute sur chaque requete)
+construisait un client Supabase avec `process.env.NEXT_PUBLIC_SUPABASE_URL!` sans
+verification - si cette variable etait absente ou invalide au moment du build (elle
+est figee au build, pas lue a l'execution), la construction de l'URL levait une
+exception qui plantait le middleware sur **toutes** les routes, y compris `/login`.
+Corrections apportees :
+
+- `src/lib/supabase/env.ts` : validation centralisee des variables d'environnement
+  Supabase, avec message d'erreur explicite listant ce qui manque.
+- Le middleware ne peut plus planter : configuration invalide -> redirection vers une
+  nouvelle page `/config-error` qui diagnostique precisement le probleme ; erreur
+  reseau/auth inattendue -> loguee et requete laissee passer (les pages protegees
+  restent malgre tout securisees via la verification de session au niveau du layout).
+- `src/app/page.tsx` manquait `export const dynamic = "force-dynamic"` (present sur
+  toutes les autres pages) : sans variables d'environnement, Next.js tentait de
+  prerendre cette page au build et faisait echouer le build entier - corrige.
+- Ajout d'ecrans d'erreur applicatifs (`error.tsx`, `global-error.tsx`,
+  `not-found.tsx`) affichant le detail technique (message, reference) au lieu d'un
+  plantage silencieux.
+- Ajout d'une bannière d'erreur sur les pages Tableau de bord, Bons de pesee,
+  Production et Stocks : toute erreur de requete Supabase (table absente, RLS
+  bloquante) est desormais affichee clairement, avec le detail correspondant dans les
+  logs serveur.
+- `getCurrentUserAndProfile` logue desormais explicitement les erreurs
+  d'authentification et de lecture du profil (table manquante, RLS, profil absent).
+- Verifie en conditions reelles : build et demarrage du serveur de production sans
+  aucune variable d'environnement Supabase definie - toutes les routes redirigent
+  proprement vers `/config-error` au lieu de planter (aucune ne renvoie plus une
+  erreur 500 generique).
+
 ## Tableau de bord temps reel
 
 - Filtres de periode : Aujourd'hui, Hier, Cette semaine, Ce mois, Cette annee,

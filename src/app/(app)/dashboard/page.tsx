@@ -30,6 +30,7 @@ import {
 import type { Product, ProductionLog, StockLevel, WeighbridgeTicket } from "@/lib/types";
 import { DailyTonnageChart, TruckTypePieChart, TopProductsChart, TrendLineChart } from "@/components/charts";
 import { DailySummary } from "./daily-summary";
+import { DataErrorBanner, logQueryError } from "@/components/data-error-banner";
 
 export const dynamic = "force-dynamic";
 
@@ -58,12 +59,12 @@ export default async function DashboardPage({
       : getPeriodRange((selectedPeriod === "custom" ? "day" : selectedPeriod) as Period, today);
 
   const [
-    { data: tickets },
-    { data: productionLogs },
-    { data: stockLevels },
-    { data: products },
-    { data: recentMovements },
-    { count: clientsCount },
+    { data: tickets, error: ticketsError },
+    { data: productionLogs, error: productionError },
+    { data: stockLevels, error: stockLevelsError },
+    { data: products, error: productsError },
+    { data: recentMovements, error: movementsError },
+    { count: clientsCount, error: clientsError },
   ] = await Promise.all([
     supabase
       .from("weighbridge_tickets")
@@ -82,6 +83,15 @@ export default async function DashboardPage({
       .gte("movement_date", format(subMonths(today, 1), "yyyy-MM-dd")),
     supabase.from("clients").select("id", { count: "exact", head: true }).eq("is_active", true),
   ]);
+
+  const dataErrors = [
+    logQueryError("Bons de pesee", ticketsError),
+    logQueryError("Production", productionError),
+    logQueryError("Stocks", stockLevelsError),
+    logQueryError("Produits", productsError),
+    logQueryError("Mouvements de stock", movementsError),
+    logQueryError("Clients", clientsError),
+  ].filter((e): e is NonNullable<typeof e> => e !== null);
 
   const allTickets = (tickets ?? []) as unknown as WeighbridgeTicket[];
   const allProduction = (productionLogs ?? []) as unknown as ProductionLog[];
@@ -154,6 +164,8 @@ export default async function DashboardPage({
           </p>
         </div>
       </div>
+
+      <DataErrorBanner errors={dataErrors} />
 
       <div className="card space-y-3 p-4">
         <div className="flex flex-wrap gap-2">

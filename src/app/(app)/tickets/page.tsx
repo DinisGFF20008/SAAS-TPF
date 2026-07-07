@@ -5,6 +5,7 @@ import { splitByTruckType, formatTons } from "@/lib/calculations";
 import type { WeighbridgeTicket } from "@/lib/types";
 import { deleteTicketAction } from "./actions";
 import { ConfirmSubmitButton } from "@/components/confirm-submit-button";
+import { DataErrorBanner, logQueryError } from "@/components/data-error-banner";
 
 export const dynamic = "force-dynamic";
 
@@ -33,7 +34,10 @@ export default async function TicketsPage({
   const canEdit = canWrite(profile?.role);
   const canDelete = isAdmin(profile?.role);
 
-  const [{ data: clients }, { data: products }] = await Promise.all([
+  const [
+    { data: clients, error: clientsError },
+    { data: products, error: productsError },
+  ] = await Promise.all([
     supabase.from("clients").select("id, name").order("name"),
     supabase.from("products").select("id, name").order("name"),
   ]);
@@ -56,6 +60,12 @@ export default async function TicketsPage({
   const list = (tickets ?? []) as unknown as WeighbridgeTicket[];
   const split = splitByTruckType(list);
 
+  const dataErrors = [
+    logQueryError("Bons de pesee", error),
+    logQueryError("Clients", clientsError),
+    logQueryError("Produits", productsError),
+  ].filter((e): e is NonNullable<typeof e> => e !== null);
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -72,6 +82,8 @@ export default async function TicketsPage({
           </Link>
         </div>
       </div>
+
+      <DataErrorBanner errors={dataErrors} />
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <div className="card p-4">

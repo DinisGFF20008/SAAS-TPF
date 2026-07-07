@@ -146,6 +146,32 @@ Un bouton "Mode sombre / Mode clair" est disponible dans la barre laterale. Le c
 memorise dans le navigateur (`localStorage`) et applique sans effet de clignotement au
 chargement (script inline dans `src/app/layout.tsx`).
 
+## Diagnostic et gestion des erreurs
+
+Si l'application affiche un ecran d'erreur generique au lieu de se charger, c'est le
+plus souvent un probleme de configuration Supabase :
+
+- **`/config-error`** : page de diagnostic accessible meme sans configuration valide.
+  Elle indique precisement quelle variable d'environnement manque ou est invalide
+  (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`). Le middleware y
+  redirige automatiquement toute page protegee si la configuration est absente, au
+  lieu de faire planter la requete.
+- **Ecrans d'erreur applicatifs** (`error.tsx` / `global-error.tsx`) : si une erreur
+  survient ailleurs (table manquante, droits RLS insuffisants, panne reseau...), une
+  page claire affiche le message technique et une reference (digest), avec un bouton
+  "Reessayer" plutot qu'un plantage silencieux.
+- **Bannières d'erreur de donnees** : sur les pages Tableau de bord, Bons de pesee,
+  Production et Stocks, si une requete Supabase echoue (table absente, RLS bloquante),
+  un encart rouge liste precisement quelle donnee n'a pas pu etre chargee.
+- **Logs serveur** : chaque erreur (config, authentification, RLS, requete) est
+  loguee cote serveur avec un prefixe (`[Supabase][Config]`, `[Auth]`,
+  `[Supabase][<Page>]`) pour faciliter le diagnostic dans les logs Vercel / du
+  terminal `npm run dev`.
+
+Rappel important : les variables `NEXT_PUBLIC_*` sont figees au moment du **build**
+Next.js, pas lues a l'execution. Sur Vercel, apres avoir ajoute ou corrige une
+variable d'environnement, il faut redeployer (un simple redemarrage ne suffit pas).
+
 ## Tests
 
 Des tests unitaires couvrent les fonctions de calcul metier (poids net, rendement,

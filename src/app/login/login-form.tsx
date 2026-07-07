@@ -18,22 +18,33 @@ export function LoginForm() {
     setLoading(true);
     setError(null);
 
-    const supabase = createSupabaseBrowserClient();
-    const { error: signInError } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    });
+    try {
+      const supabase = createSupabaseBrowserClient();
+      const { error: signInError } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      });
 
-    setLoading(false);
+      if (signInError) {
+        console.error("[Auth] Echec de connexion:", signInError.message);
+        setError("Email ou mot de passe incorrect.");
+        return;
+      }
 
-    if (signInError) {
-      setError("Email ou mot de passe incorrect.");
-      return;
+      const redirectTo = searchParams.get("redirectTo") ?? "/dashboard";
+      router.push(redirectTo);
+      router.refresh();
+    } catch (err) {
+      if (err instanceof Error && err.name === "SupabaseConfigError") {
+        console.error("[Auth][Config]", err.message);
+        router.push("/config-error");
+        return;
+      }
+      console.error("[Auth] Erreur inattendue lors de la connexion:", err);
+      setError("Connexion impossible pour le moment. Reessayez dans quelques instants.");
+    } finally {
+      setLoading(false);
     }
-
-    const redirectTo = searchParams.get("redirectTo") ?? "/dashboard";
-    router.push(redirectTo);
-    router.refresh();
   }
 
   return (

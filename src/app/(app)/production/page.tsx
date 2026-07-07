@@ -10,6 +10,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { ProductionForm } from "./production-form";
 import { createProductionLogAction, deleteProductionLogAction } from "./actions";
 import { ConfirmSubmitButton } from "@/components/confirm-submit-button";
+import { DataErrorBanner, logQueryError } from "@/components/data-error-banner";
 
 export const dynamic = "force-dynamic";
 
@@ -33,7 +34,10 @@ export default async function ProductionPage() {
   const { profile } = await getCurrentUserAndProfile();
   const canDelete = isAdmin(profile?.role);
 
-  const [{ data: products }, { data: logs }] = await Promise.all([
+  const [
+    { data: products, error: productsError },
+    { data: logs, error: logsError },
+  ] = await Promise.all([
     supabase.from("products").select("id, name").eq("is_active", true).order("name"),
     supabase
       .from("production_logs")
@@ -42,6 +46,11 @@ export default async function ProductionPage() {
       .order("start_time", { ascending: false })
       .limit(300),
   ]);
+
+  const dataErrors = [
+    logQueryError("Production", logsError),
+    logQueryError("Produits", productsError),
+  ].filter((e): e is NonNullable<typeof e> => e !== null);
 
   const list = (logs ?? []) as unknown as ProductionLog[];
   const day = productionInPeriod(list, "day");
@@ -61,6 +70,8 @@ export default async function ProductionPage() {
           Production journaliere declaree par les operateurs (concasseur, cribleur, autre).
         </p>
       </div>
+
+      <DataErrorBanner errors={dataErrors} />
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <KpiCard label="Aujourd'hui" value={formatTons(sumTon(day))} />

@@ -5,6 +5,7 @@ import { AlertsPanel } from "@/components/alerts-panel";
 import { StockCard } from "./stock-card";
 import { StockCorrectionForm, InitialStockForm, ThresholdsForm } from "./stock-forms";
 import { correctStockAction, setInitialStockAction, setStockThresholdsAction } from "./actions";
+import { DataErrorBanner, logQueryError } from "@/components/data-error-banner";
 
 export const dynamic = "force-dynamic";
 
@@ -25,7 +26,11 @@ const MOVEMENT_BADGES: Record<string, string> = {
 export default async function StocksPage() {
   const supabase = createSupabaseServerClient();
 
-  const [{ data: products }, { data: levels }, { data: movements }] = await Promise.all([
+  const [
+    { data: products, error: productsError },
+    { data: levels, error: levelsError },
+    { data: movements, error: movementsError },
+  ] = await Promise.all([
     supabase.from("products").select("*").eq("is_active", true).order("name"),
     supabase.from("stock_levels").select("*, products(id, name, unit)").order("product_id"),
     supabase
@@ -34,6 +39,12 @@ export default async function StocksPage() {
       .order("created_at", { ascending: false })
       .limit(200),
   ]);
+
+  const dataErrors = [
+    logQueryError("Produits", productsError),
+    logQueryError("Stocks", levelsError),
+    logQueryError("Mouvements de stock", movementsError),
+  ].filter((e): e is NonNullable<typeof e> => e !== null);
 
   const productList = (products ?? []) as Product[];
   const productById = new Map(productList.map((p) => [p.id, p]));
@@ -47,6 +58,8 @@ export default async function StocksPage() {
         <h1 className="text-2xl font-bold text-gray-900 dark:text-slate-100">Stocks</h1>
         <p className="text-sm text-gray-500 dark:text-slate-400">Stock theorique par produit, calcule a partir des mouvements.</p>
       </div>
+
+      <DataErrorBanner errors={dataErrors} />
 
       <AlertsPanel alerts={stockAlerts} />
 
