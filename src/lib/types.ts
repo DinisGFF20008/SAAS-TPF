@@ -49,6 +49,8 @@ export interface Product {
   name: string;
   unit: string;
   price_per_ton: number | null;
+  min_stock_kg: number | null;
+  max_stock_kg: number | null;
   is_active: boolean;
   created_at: string;
   updated_at: string;
@@ -102,6 +104,9 @@ export interface ProductionLog {
   hours_worked: number;
   product_id: string;
   tonnage_declared_kg: number;
+  stops_count: number;
+  downtime_minutes: number;
+  downtime_cause: string | null;
   operator: string | null;
   observation: ProductionObservation;
   notes: string | null;

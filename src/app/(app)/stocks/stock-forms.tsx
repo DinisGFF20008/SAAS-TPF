@@ -38,7 +38,7 @@ export function StockCorrectionForm({
 
   return (
     <form key={key} action={handleSubmit} className="card space-y-4 p-6">
-      <h2 className="text-lg font-semibold text-gray-900">Correction manuelle apres inventaire</h2>
+      <h2 className="text-lg font-semibold text-gray-900 dark:text-slate-100">Correction manuelle apres inventaire</h2>
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         <div>
           <label className="label">Produit</label>
@@ -91,8 +91,8 @@ export function InitialStockForm({
 
   return (
     <form key={key} action={handleSubmit} className="card space-y-4 p-6">
-      <h2 className="text-lg font-semibold text-gray-900">Definir le stock initial</h2>
-      <p className="text-xs text-gray-500">A utiliser une seule fois lors de la mise en route pour un produit.</p>
+      <h2 className="text-lg font-semibold text-gray-900 dark:text-slate-100">Definir le stock initial</h2>
+      <p className="text-xs text-gray-500 dark:text-slate-400">A utiliser une seule fois lors de la mise en route pour un produit.</p>
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <div>
           <label className="label">Produit</label>
@@ -112,6 +112,79 @@ export function InitialStockForm({
       {success && <p className="rounded-lg bg-tpf-green-light px-3 py-2 text-sm text-tpf-green">Stock initial enregistre.</p>}
       <div className="flex justify-end">
         <SubmitButton label="Enregistrer" />
+      </div>
+    </form>
+  );
+}
+
+export function ThresholdsForm({
+  products,
+  action,
+}: {
+  products: { id: string; name: string; min_stock_kg: number | null; max_stock_kg: number | null }[];
+  action: (formData: FormData) => Promise<ActionResult>;
+}) {
+  const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState(false);
+  const [selectedId, setSelectedId] = useState("");
+  const selected = products.find((p) => p.id === selectedId);
+
+  async function handleSubmit(formData: FormData) {
+    setError(null);
+    setSuccess(false);
+    const result = await action(formData);
+    if (result?.error) setError(result.error);
+    else setSuccess(true);
+  }
+
+  return (
+    <form action={handleSubmit} className="card space-y-4 p-6">
+      <h2 className="text-lg font-semibold text-gray-900 dark:text-slate-100">Seuils min / max (alertes stock)</h2>
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+        <div>
+          <label className="label">Produit</label>
+          <select
+            name="product_id"
+            required
+            className="input"
+            value={selectedId}
+            onChange={(e) => setSelectedId(e.target.value)}
+          >
+            <option value="">Selectionner...</option>
+            {products.map((p) => (
+              <option key={p.id} value={p.id}>{p.name}</option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label className="label">Stock minimum (kg)</label>
+          <input
+            type="number"
+            step="1"
+            min="0"
+            name="min_stock_kg"
+            className="input"
+            key={`min-${selectedId}`}
+            defaultValue={selected?.min_stock_kg ?? ""}
+          />
+        </div>
+        <div>
+          <label className="label">Stock maximum (kg)</label>
+          <input
+            type="number"
+            step="1"
+            min="0"
+            name="max_stock_kg"
+            className="input"
+            key={`max-${selectedId}`}
+            defaultValue={selected?.max_stock_kg ?? ""}
+          />
+        </div>
+      </div>
+      {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600">{error}</p>}
+      {success && <p className="rounded-lg bg-tpf-green-light px-3 py-2 text-sm text-tpf-green">Seuils enregistres.</p>}
+      <div className="flex justify-end">
+        <SubmitButton label="Enregistrer les seuils" />
       </div>
     </form>
   );

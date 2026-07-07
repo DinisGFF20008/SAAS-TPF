@@ -41,10 +41,10 @@ export function LoginForm() {
       <div className="mb-8 flex justify-center">
         <Logo height={56} />
       </div>
-      <h1 className="mb-1 text-center text-xl font-bold text-gray-900">
+      <h1 className="mb-1 text-center text-xl font-bold text-gray-900 dark:text-slate-100">
         TPF Recyclage
       </h1>
-      <p className="mb-6 text-center text-sm text-gray-500">
+      <p className="mb-6 text-center text-sm text-gray-500 dark:text-slate-400">
         Connectez-vous pour acceder a la plateforme de gestion.
       </p>
 
@@ -92,7 +92,7 @@ export function LoginForm() {
         </button>
       </form>
 
-      <p className="mt-6 text-center text-xs text-gray-400">
+      <p className="mt-6 text-center text-xs text-gray-400 dark:text-slate-500">
         Acces reserve au personnel TPF Recyclage.
       </p>
     </div>

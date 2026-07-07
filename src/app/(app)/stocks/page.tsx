@@ -1,8 +1,10 @@
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { formatTons } from "@/lib/calculations";
-import type { StockLevel, StockMovement } from "@/lib/types";
-import { StockCorrectionForm, InitialStockForm } from "./stock-forms";
-import { correctStockAction, setInitialStockAction } from "./actions";
+import { computeStockAlerts } from "@/lib/calculations";
+import type { Product, StockLevel, StockMovement } from "@/lib/types";
+import { AlertsPanel } from "@/components/alerts-panel";
+import { StockCard } from "./stock-card";
+import { StockCorrectionForm, InitialStockForm, ThresholdsForm } from "./stock-forms";
+import { correctStockAction, setInitialStockAction, setStockThresholdsAction } from "./actions";
 
 export const dynamic = "force-dynamic";
 
@@ -24,7 +26,7 @@ export default async function StocksPage() {
   const supabase = createSupabaseServerClient();
 
   const [{ data: products }, { data: levels }, { data: movements }] = await Promise.all([
-    supabase.from("products").select("id, name").eq("is_active", true).order("name"),
+    supabase.from("products").select("*").eq("is_active", true).order("name"),
     supabase.from("stock_levels").select("*, products(id, name, unit)").order("product_id"),
     supabase
       .from("stock_movements")
@@ -33,45 +35,46 @@ export default async function StocksPage() {
       .limit(200),
   ]);
 
+  const productList = (products ?? []) as Product[];
+  const productById = new Map(productList.map((p) => [p.id, p]));
   const stockLevels = (levels ?? []) as unknown as StockLevel[];
   const stockMovements = (movements ?? []) as unknown as StockMovement[];
+  const stockAlerts = computeStockAlerts(stockLevels, productList);
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-gray-900">Stocks</h1>
-        <p className="text-sm text-gray-500">Stock theorique par produit, calcule a partir des mouvements.</p>
+        <h1 className="text-2xl font-bold text-gray-900 dark:text-slate-100">Stocks</h1>
+        <p className="text-sm text-gray-500 dark:text-slate-400">Stock theorique par produit, calcule a partir des mouvements.</p>
       </div>
+
+      <AlertsPanel alerts={stockAlerts} />
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {stockLevels.map((level) => (
-          <div key={level.id} className="card p-4">
-            <p className="text-xs font-semibold uppercase text-gray-500">
-              {level.products?.name ?? "Produit"}
-            </p>
-            <p className="mt-1 text-xl font-bold text-tpf-blue">{formatTons(level.current_stock_kg)}</p>
-            <p className="text-xs text-gray-500">Initial : {formatTons(level.initial_stock_kg)}</p>
-            {level.last_correction_at && (
-              <p className="mt-1 text-xs text-amber-600">
-                Derniere correction : {new Date(level.last_correction_at).toLocaleDateString("fr-FR")}
-              </p>
-            )}
-          </div>
+          <StockCard
+            key={level.id}
+            level={level}
+            minStockKg={productById.get(level.product_id)?.min_stock_kg ?? null}
+            maxStockKg={productById.get(level.product_id)?.max_stock_kg ?? null}
+          />
         ))}
         {stockLevels.length === 0 && (
-          <p className="col-span-full text-sm text-gray-400">
+          <p className="col-span-full text-sm text-gray-400 dark:text-slate-500">
             Aucun stock initialise. Utilisez le formulaire ci-dessous pour demarrer le suivi.
           </p>
         )}
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <InitialStockForm products={products ?? []} action={setInitialStockAction} />
-        <StockCorrectionForm products={products ?? []} action={correctStockAction} />
+        <InitialStockForm products={productList} action={setInitialStockAction} />
+        <StockCorrectionForm products={productList} action={correctStockAction} />
       </div>
 
+      <ThresholdsForm products={productList} action={setStockThresholdsAction} />
+
       <div className="card overflow-x-auto">
-        <h2 className="border-b border-gray-100 p-4 text-lg font-semibold text-gray-900">
+        <h2 className="border-b border-gray-100 p-4 text-lg font-semibold text-gray-900 dark:border-slate-700 dark:text-slate-100">
           Historique des mouvements
         </h2>
         <table className="table-base">
@@ -105,7 +108,7 @@ export default async function StocksPage() {
             ))}
             {stockMovements.length === 0 && (
               <tr>
-                <td colSpan={6} className="py-8 text-center text-gray-400">
+                <td colSpan={6} className="py-8 text-center text-gray-400 dark:text-slate-500">
                   Aucun mouvement enregistre.
                 </td>
               </tr>

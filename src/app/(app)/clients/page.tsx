@@ -13,8 +13,8 @@ export default async function ClientsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-gray-900">Clients</h1>
-        <p className="text-sm text-gray-500">Gestion des clients exterieurs de la plateforme de recyclage.</p>
+        <h1 className="text-2xl font-bold text-gray-900 dark:text-slate-100">Clients</h1>
+        <p className="text-sm text-gray-500 dark:text-slate-400">Gestion des clients exterieurs de la plateforme de recyclage.</p>
       </div>
 
       <ClientForm action={createClientAction} />
@@ -39,7 +39,7 @@ export default async function ClientsPage() {
                 <td>{c.phone ?? "-"}</td>
                 <td>{c.email ?? "-"}</td>
                 <td>
-                  <span className={`badge ${c.is_active ? "bg-tpf-green-light text-tpf-green" : "bg-gray-100 text-gray-500"}`}>
+                  <span className={`badge ${c.is_active ? "bg-tpf-green-light text-tpf-green" : "bg-gray-100 dark:bg-slate-700 text-gray-500 dark:text-slate-400"}`}>
                     {c.is_active ? "Actif" : "Inactif"}
                   </span>
                 </td>
@@ -56,7 +56,7 @@ export default async function ClientsPage() {
             ))}
             {list.length === 0 && (
               <tr>
-                <td colSpan={6} className="py-8 text-center text-gray-400">Aucun client enregistre.</td>
+                <td colSpan={6} className="py-8 text-center text-gray-400 dark:text-slate-500">Aucun client enregistre.</td>
               </tr>
             )}
           </tbody>

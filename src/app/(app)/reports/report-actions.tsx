@@ -268,8 +268,8 @@ export function ReportActions({
       {reports.map((r) => (
         <div key={r.key} className="card flex flex-col gap-3 p-4">
           <div>
-            <h3 className="font-semibold text-gray-900">{r.title}</h3>
-            <p className="text-xs text-gray-500">{r.description}</p>
+            <h3 className="font-semibold text-gray-900 dark:text-slate-100">{r.title}</h3>
+            <p className="text-xs text-gray-500 dark:text-slate-400">{r.description}</p>
           </div>
           <div className="mt-auto flex gap-2">
             <button

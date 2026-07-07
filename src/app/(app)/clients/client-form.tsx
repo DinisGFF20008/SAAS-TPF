@@ -29,7 +29,7 @@ export function ClientForm({
 
   return (
     <form key={key} action={handleSubmit} className="card space-y-4 p-6">
-      <h2 className="text-lg font-semibold text-gray-900">Ajouter un client</h2>
+      <h2 className="text-lg font-semibold text-gray-900 dark:text-slate-100">Ajouter un client</h2>
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <div>
           <label className="label">Nom / raison sociale</label>

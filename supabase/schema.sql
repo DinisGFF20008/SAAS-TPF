@@ -76,6 +76,8 @@ create table if not exists public.products (
   name text not null unique,
   unit text not null default 'kg',
   price_per_ton numeric(10, 2),
+  min_stock_kg numeric(12, 2),
+  max_stock_kg numeric(12, 2),
   is_active boolean not null default true,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
@@ -162,6 +164,9 @@ create table if not exists public.production_logs (
   hours_worked numeric(6, 2),
   product_id uuid not null references public.products (id),
   tonnage_declared_kg numeric(10, 2) not null,
+  stops_count integer not null default 0,
+  downtime_minutes numeric(6, 2) not null default 0,
+  downtime_cause text,
   operator text,
   observation production_observation not null default 'Normal',
   notes text,
@@ -255,6 +260,64 @@ drop trigger if exists trg_apply_stock_movement on public.stock_movements;
 create trigger trg_apply_stock_movement
   after insert on public.stock_movements
   for each row execute function public.apply_stock_movement();
+
+-- Ajustement du stock quand un mouvement existant est modifie (permet de
+-- corriger un bon de pesee sans passer par une suppression + recreation)
+create or replace function public.adjust_stock_movement_update()
+returns trigger
+language plpgsql
+as $$
+begin
+  if new.product_id = old.product_id then
+    update public.stock_levels
+    set current_stock_kg = current_stock_kg + (new.quantity_kg - old.quantity_kg),
+        updated_at = now()
+    where product_id = new.product_id;
+  else
+    update public.stock_levels
+    set current_stock_kg = current_stock_kg - old.quantity_kg,
+        updated_at = now()
+    where product_id = old.product_id;
+
+    insert into public.stock_levels (product_id, initial_stock_kg, current_stock_kg)
+    values (new.product_id, 0, 0)
+    on conflict (product_id) do nothing;
+
+    update public.stock_levels
+    set current_stock_kg = current_stock_kg + new.quantity_kg,
+        updated_at = now()
+    where product_id = new.product_id;
+  end if;
+
+  return new;
+end;
+$$;
+
+drop trigger if exists trg_adjust_stock_movement_update on public.stock_movements;
+create trigger trg_adjust_stock_movement_update
+  after update on public.stock_movements
+  for each row execute function public.adjust_stock_movement_update();
+
+-- Reversion du stock quand un mouvement est supprime (permet de modifier /
+-- supprimer un bon de pesee sans desynchroniser le stock theorique)
+create or replace function public.reverse_stock_movement()
+returns trigger
+language plpgsql
+as $$
+begin
+  update public.stock_levels
+  set current_stock_kg = current_stock_kg - old.quantity_kg,
+      updated_at = now()
+  where product_id = old.product_id;
+
+  return old;
+end;
+$$;
+
+drop trigger if exists trg_reverse_stock_movement on public.stock_movements;
+create trigger trg_reverse_stock_movement
+  after delete on public.stock_movements
+  for each row execute function public.reverse_stock_movement();
 
 -- Fonction de recalcul complet du stock (apres inventaire / verification)
 create or replace function public.recalculate_stock(p_product_id uuid)
@@ -386,6 +449,8 @@ create policy "stock_levels_update" on public.stock_levels for update using (pub
 
 create policy "stock_movements_select" on public.stock_movements for select using (auth.role() = 'authenticated');
 create policy "stock_movements_insert" on public.stock_movements for insert with check (public.is_write_role());
+create policy "stock_movements_update" on public.stock_movements for update using (public.is_write_role());
+create policy "stock_movements_delete" on public.stock_movements for delete using (public.is_admin_role());
 
 -- Rapports
 create policy "reports_select" on public.reports for select using (auth.role() = 'authenticated');
@@ -420,10 +485,10 @@ create trigger on_auth_user_created
 -- =====================================================================
 -- Donnees de demarrage (optionnel)
 -- =====================================================================
-insert into public.products (name, unit, price_per_ton)
+insert into public.products (name, unit, price_per_ton, min_stock_kg, max_stock_kg)
 values
-  ('Grave 0/31.5 recyclee', 'kg', 8.5),
-  ('Beton concasse 0/80', 'kg', 6.0),
-  ('Sable recycle 0/4', 'kg', 9.0),
-  ('Tout venant', 'kg', 4.5)
+  ('Grave 0/31.5 recyclee', 'kg', 8.5, 200000, 2000000),
+  ('Beton concasse 0/80', 'kg', 6.0, 150000, 1500000),
+  ('Sable recycle 0/4', 'kg', 9.0, 100000, 1000000),
+  ('Tout venant', 'kg', 4.5, 100000, 1200000)
 on conflict (name) do nothing;

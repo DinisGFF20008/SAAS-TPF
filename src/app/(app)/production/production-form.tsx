@@ -37,7 +37,7 @@ export function ProductionForm({
 
   return (
     <form key={key} action={handleSubmit} className="card space-y-4 p-6">
-      <h2 className="text-lg font-semibold text-gray-900">Declarer la production du jour</h2>
+      <h2 className="text-lg font-semibold text-gray-900 dark:text-slate-100">Declarer la production du jour</h2>
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         <div>
           <label className="label">Date</label>
@@ -74,6 +74,21 @@ export function ProductionForm({
         <div>
           <label className="label">Tonnage produit (kg)</label>
           <input type="number" step="1" min="0" name="tonnage_declared_kg" required className="input" />
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+        <div>
+          <label className="label">Nombre d&apos;arrets</label>
+          <input type="number" step="1" min="0" name="stops_count" defaultValue={0} className="input" />
+        </div>
+        <div>
+          <label className="label">Temps d&apos;arret (minutes)</label>
+          <input type="number" step="1" min="0" name="downtime_minutes" defaultValue={0} className="input" />
+        </div>
+        <div>
+          <label className="label">Cause de l&apos;arret</label>
+          <input name="downtime_cause" className="input" placeholder="Ex: bourrage tapis, entretien..." />
         </div>
       </div>
 

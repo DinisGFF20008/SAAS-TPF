@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createTicketAction } from "@/app/(app)/tickets/actions";
 import { NewTicketForm } from "./new-ticket-form";
@@ -18,11 +19,16 @@ export default async function NewTicketPage() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-gray-900">Ajouter un bon de pesee</h1>
-        <p className="text-sm text-gray-500">
-          Saisie manuelle. Le poids net est calcule automatiquement si non renseigne.
-        </p>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-slate-100">Ajouter un bon de pesee</h1>
+          <p className="text-sm text-gray-500 dark:text-slate-400">
+            Saisie manuelle. Le poids net est calcule automatiquement si non renseigne.
+          </p>
+        </div>
+        <Link href="/tickets/scan" className="btn-secondary">
+          Scanner un bon a la place
+        </Link>
       </div>
 
       <NewTicketForm

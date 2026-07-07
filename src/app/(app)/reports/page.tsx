@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { format } from "date-fns";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { getPeriodRange, type Period } from "@/lib/calculations";
-import type { ProductionLog, WeighbridgeTicket } from "@/lib/types";
+import { getPeriodRange, computeStockAlerts, type Period } from "@/lib/calculations";
+import type { Product, ProductionLog, StockLevel, WeighbridgeTicket } from "@/lib/types";
 import { ReportActions } from "./report-actions";
+import { DailySummary } from "@/app/(app)/dashboard/daily-summary";
 
 export const dynamic = "force-dynamic";
 
@@ -25,8 +26,17 @@ export default async function ReportsPage({
   const dateTo = searchParams.date_to ?? format(defaultRange.end, "yyyy-MM-dd");
 
   const supabase = createSupabaseServerClient();
+  const todayStr = format(today, "yyyy-MM-dd");
 
-  const [{ data: tickets }, { data: production }] = await Promise.all([
+  const [
+    { data: tickets },
+    { data: production },
+    { data: todayTickets },
+    { data: todayProduction },
+    { data: stockLevels },
+    { data: products },
+    { count: clientsCount },
+  ] = await Promise.all([
     supabase
       .from("weighbridge_tickets")
       .select("*, clients(id, name), products(id, name, unit)")
@@ -39,17 +49,25 @@ export default async function ReportsPage({
       .gte("production_date", dateFrom)
       .lte("production_date", dateTo)
       .order("production_date", { ascending: true }),
+    supabase.from("weighbridge_tickets").select("*, clients(id, name), products(id, name, unit)").eq("ticket_date", todayStr),
+    supabase.from("production_logs").select("*, products(id, name, unit)").eq("production_date", todayStr),
+    supabase.from("stock_levels").select("*, products(id, name, unit)"),
+    supabase.from("products").select("*").eq("is_active", true),
+    supabase.from("clients").select("id", { count: "exact", head: true }).eq("is_active", true),
   ]);
 
   const ticketList = (tickets ?? []) as unknown as WeighbridgeTicket[];
   const productionList = (production ?? []) as unknown as ProductionLog[];
+  const todayTicketList = (todayTickets ?? []) as unknown as WeighbridgeTicket[];
+  const todayProductionList = (todayProduction ?? []) as unknown as ProductionLog[];
+  const stockAlerts = computeStockAlerts((stockLevels ?? []) as unknown as StockLevel[], (products ?? []) as Product[]);
   const rangeLabel = `${dateFrom} au ${dateTo}`;
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-gray-900">Rapports</h1>
-        <p className="text-sm text-gray-500">
+        <h1 className="text-2xl font-bold text-gray-900 dark:text-slate-100">Rapports</h1>
+        <p className="text-sm text-gray-500 dark:text-slate-400">
           Exports PDF et Excel des bons de pesee et de la production, avec le logo TPF.
         </p>
       </div>
@@ -82,11 +100,19 @@ export default async function ReportsPage({
           <button type="submit" className="btn-primary">Appliquer la periode</button>
         </form>
 
-        <p className="text-sm text-gray-500">
-          Periode selectionnee : <span className="font-medium text-gray-800">{rangeLabel}</span> -{" "}
+        <p className="text-sm text-gray-500 dark:text-slate-400">
+          Periode selectionnee : <span className="font-medium text-gray-800 dark:text-slate-200">{rangeLabel}</span> -{" "}
           {ticketList.length} bon(s), {productionList.length} declaration(s) de production.
         </p>
       </div>
+
+      <DailySummary
+        tickets={todayTicketList}
+        production={todayProductionList}
+        stockAlertsCount={stockAlerts.length}
+        clientsCount={clientsCount ?? 0}
+        dateStr={todayStr}
+      />
 
       <ReportActions tickets={ticketList} production={productionList} rangeLabel={rangeLabel} />
     </div>

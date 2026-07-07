@@ -19,7 +19,7 @@ export default async function AppLayout({
   return (
     <div className="flex min-h-screen flex-col lg:flex-row">
       <Sidebar role={role} fullName={fullName} />
-      <main className="flex-1 overflow-x-hidden bg-tpf-gray-light p-4 lg:p-8">
+      <main className="flex-1 overflow-x-hidden bg-tpf-gray-light p-4 dark:bg-slate-900 lg:p-8">
         {children}
       </main>
     </div>

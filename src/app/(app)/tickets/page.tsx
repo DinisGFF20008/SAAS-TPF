@@ -1,7 +1,10 @@
 import Link from "next/link";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { getCurrentUserAndProfile, canWrite, isAdmin } from "@/lib/auth";
 import { splitByTruckType, formatTons } from "@/lib/calculations";
 import type { WeighbridgeTicket } from "@/lib/types";
+import { deleteTicketAction } from "./actions";
+import { ConfirmSubmitButton } from "@/components/confirm-submit-button";
 
 export const dynamic = "force-dynamic";
 
@@ -26,6 +29,9 @@ export default async function TicketsPage({
   };
 }) {
   const supabase = createSupabaseServerClient();
+  const { profile } = await getCurrentUserAndProfile();
+  const canEdit = canWrite(profile?.role);
+  const canDelete = isAdmin(profile?.role);
 
   const [{ data: clients }, { data: products }] = await Promise.all([
     supabase.from("clients").select("id, name").order("name"),
@@ -54,32 +60,37 @@ export default async function TicketsPage({
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Bons de pesee</h1>
-          <p className="text-sm text-gray-500">Consultez et filtrez l&apos;ensemble des bons enregistres.</p>
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-slate-100">Bons de pesee</h1>
+          <p className="text-sm text-gray-500 dark:text-slate-400">Consultez et filtrez l&apos;ensemble des bons enregistres.</p>
         </div>
-        <Link href="/tickets/new" className="btn-primary">
-          + Ajouter un bon
-        </Link>
+        <div className="flex gap-2">
+          <Link href="/tickets/scan" className="btn-secondary">
+            Scanner un bon
+          </Link>
+          <Link href="/tickets/new" className="btn-primary">
+            + Ajouter un bon
+          </Link>
+        </div>
       </div>
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <div className="card p-4">
-          <p className="text-xs font-semibold uppercase text-gray-500">Tonnage TPF</p>
+          <p className="text-xs font-semibold uppercase text-gray-500 dark:text-slate-400">Tonnage TPF</p>
           <p className="text-xl font-bold text-tpf-blue">{formatTons(split.tpf.tonnageKg)}</p>
-          <p className="text-xs text-gray-500">{split.tpf.passages} passages</p>
+          <p className="text-xs text-gray-500 dark:text-slate-400">{split.tpf.passages} passages</p>
         </div>
         <div className="card p-4">
-          <p className="text-xs font-semibold uppercase text-gray-500">Tonnage exterieur</p>
-          <p className="text-xl font-bold text-gray-700">{formatTons(split.exterieur.tonnageKg)}</p>
-          <p className="text-xs text-gray-500">{split.exterieur.passages} passages</p>
+          <p className="text-xs font-semibold uppercase text-gray-500 dark:text-slate-400">Tonnage exterieur</p>
+          <p className="text-xl font-bold text-gray-700 dark:text-slate-300">{formatTons(split.exterieur.tonnageKg)}</p>
+          <p className="text-xs text-gray-500 dark:text-slate-400">{split.exterieur.passages} passages</p>
         </div>
         <div className="card p-4">
-          <p className="text-xs font-semibold uppercase text-gray-500">Total bons</p>
-          <p className="text-xl font-bold text-gray-900">{list.length}</p>
+          <p className="text-xs font-semibold uppercase text-gray-500 dark:text-slate-400">Total bons</p>
+          <p className="text-xl font-bold text-gray-900 dark:text-slate-100">{list.length}</p>
         </div>
         <div className="card p-4">
-          <p className="text-xs font-semibold uppercase text-gray-500">Tonnage total</p>
-          <p className="text-xl font-bold text-gray-900">
+          <p className="text-xs font-semibold uppercase text-gray-500 dark:text-slate-400">Tonnage total</p>
+          <p className="text-xl font-bold text-gray-900 dark:text-slate-100">
             {formatTons(split.tpf.tonnageKg + split.exterieur.tonnageKg)}
           </p>
         </div>
@@ -157,6 +168,7 @@ export default async function TicketsPage({
               <th>Tare (kg)</th>
               <th>Net (kg)</th>
               <th>Operateur</th>
+              {(canEdit || canDelete) && <th></th>}
             </tr>
           </thead>
           <tbody>
@@ -169,23 +181,43 @@ export default async function TicketsPage({
                 <td>{t.carrier ?? "-"}</td>
                 <td>{t.plate}</td>
                 <td>
-                  <span className={`badge ${t.truck_type === "TPF" ? "bg-tpf-blue/10 text-tpf-blue" : "bg-gray-100 text-gray-600"}`}>
+                  <span className={`badge ${t.truck_type === "TPF" ? "bg-tpf-blue/10 text-tpf-blue" : "bg-gray-100 dark:bg-slate-700 text-gray-600 dark:text-slate-400"}`}>
                     {t.truck_type}
                   </span>
                 </td>
                 <td>{t.products?.name ?? "-"}</td>
                 <td>
-                  <span className={`badge ${OPERATION_BADGES[t.operation] ?? "bg-gray-100"}`}>{t.operation}</span>
+                  <span className={`badge ${OPERATION_BADGES[t.operation] ?? "bg-gray-100 dark:bg-slate-700"}`}>{t.operation}</span>
                 </td>
                 <td>{t.gross_weight_kg.toLocaleString("fr-FR")}</td>
                 <td>{t.tare_weight_kg.toLocaleString("fr-FR")}</td>
                 <td className="font-semibold">{t.net_weight_kg.toLocaleString("fr-FR")}</td>
                 <td>{t.operator ?? "-"}</td>
+                {(canEdit || canDelete) && (
+                  <td className="whitespace-nowrap">
+                    {canEdit && (
+                      <Link href={`/tickets/${t.id}/edit`} className="mr-2 text-xs font-medium text-tpf-blue hover:underline">
+                        Modifier
+                      </Link>
+                    )}
+                    {canDelete && (
+                      <form action={deleteTicketAction} className="inline">
+                        <input type="hidden" name="id" value={t.id} />
+                        <ConfirmSubmitButton
+                          confirmMessage={`Supprimer definitivement le bon ${t.ticket_number} ? Le stock theorique sera recalcule.`}
+                          className="text-xs font-medium text-red-600 hover:underline"
+                        >
+                          Supprimer
+                        </ConfirmSubmitButton>
+                      </form>
+                    )}
+                  </td>
+                )}
               </tr>
             ))}
             {list.length === 0 && (
               <tr>
-                <td colSpan={13} className="py-8 text-center text-gray-400">
+                <td colSpan={14} className="py-8 text-center text-gray-400 dark:text-slate-500">
                   {error ? `Erreur: ${error.message}` : "Aucun bon trouve pour ces criteres."}
                 </td>
               </tr>

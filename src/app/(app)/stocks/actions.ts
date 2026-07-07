@@ -50,6 +50,38 @@ export async function correctStockAction(formData: FormData) {
   return { success: true };
 }
 
+const thresholdsSchema = z.object({
+  product_id: z.string().uuid("Produit requis"),
+  min_stock_kg: z.union([z.coerce.number().min(0), z.literal("")]).optional(),
+  max_stock_kg: z.union([z.coerce.number().min(0), z.literal("")]).optional(),
+});
+
+export async function setStockThresholdsAction(formData: FormData) {
+  const raw = Object.fromEntries(formData.entries());
+  const parsed = thresholdsSchema.safeParse(raw);
+
+  if (!parsed.success) {
+    return { error: parsed.error.issues[0]?.message ?? "Formulaire invalide" };
+  }
+
+  const { product_id, min_stock_kg, max_stock_kg } = parsed.data;
+  const supabase = createSupabaseServerClient();
+
+  const { error } = await supabase
+    .from("products")
+    .update({
+      min_stock_kg: min_stock_kg === "" || min_stock_kg === undefined ? null : min_stock_kg,
+      max_stock_kg: max_stock_kg === "" || max_stock_kg === undefined ? null : max_stock_kg,
+    })
+    .eq("id", product_id);
+
+  if (error) return { error: error.message };
+
+  revalidatePath("/stocks");
+  revalidatePath("/dashboard");
+  return { success: true };
+}
+
 const initialStockSchema = z.object({
   product_id: z.string().uuid("Produit requis"),
   initial_stock_kg: z.coerce.number().min(0),

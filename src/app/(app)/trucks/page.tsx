@@ -13,8 +13,8 @@ export default async function TrucksPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-gray-900">Camions TPF</h1>
-        <p className="text-sm text-gray-500">Flotte de camions internes et camions exterieurs suivis.</p>
+        <h1 className="text-2xl font-bold text-gray-900 dark:text-slate-100">Camions TPF</h1>
+        <p className="text-sm text-gray-500 dark:text-slate-400">Flotte de camions internes et camions exterieurs suivis.</p>
       </div>
 
       <TruckForm action={createTruckAction} />
@@ -37,7 +37,7 @@ export default async function TrucksPage() {
               <tr key={t.id}>
                 <td className="font-medium">{t.plate}</td>
                 <td>
-                  <span className={`badge ${t.type === "TPF" ? "bg-tpf-blue/10 text-tpf-blue" : "bg-gray-100 text-gray-600"}`}>
+                  <span className={`badge ${t.type === "TPF" ? "bg-tpf-blue/10 text-tpf-blue" : "bg-gray-100 dark:bg-slate-700 text-gray-600 dark:text-slate-400"}`}>
                     {t.type}
                   </span>
                 </td>
@@ -45,7 +45,7 @@ export default async function TrucksPage() {
                 <td>{t.driver_name ?? "-"}</td>
                 <td>{t.capacity_kg?.toLocaleString("fr-FR") ?? "-"}</td>
                 <td>
-                  <span className={`badge ${t.is_active ? "bg-tpf-green-light text-tpf-green" : "bg-gray-100 text-gray-500"}`}>
+                  <span className={`badge ${t.is_active ? "bg-tpf-green-light text-tpf-green" : "bg-gray-100 dark:bg-slate-700 text-gray-500 dark:text-slate-400"}`}>
                     {t.is_active ? "Actif" : "Inactif"}
                   </span>
                 </td>
@@ -62,7 +62,7 @@ export default async function TrucksPage() {
             ))}
             {list.length === 0 && (
               <tr>
-                <td colSpan={7} className="py-8 text-center text-gray-400">Aucun camion enregistre.</td>
+                <td colSpan={7} className="py-8 text-center text-gray-400 dark:text-slate-500">Aucun camion enregistre.</td>
               </tr>
             )}
           </tbody>

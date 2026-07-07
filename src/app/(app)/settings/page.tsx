@@ -33,23 +33,23 @@ export default async function SettingsPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-2xl font-bold text-gray-900">Parametres</h1>
-        <p className="text-sm text-gray-500">Gestion des utilisateurs, roles et produits (reserve aux administrateurs).</p>
+        <h1 className="text-2xl font-bold text-gray-900 dark:text-slate-100">Parametres</h1>
+        <p className="text-sm text-gray-500 dark:text-slate-400">Gestion des utilisateurs, roles et produits (reserve aux administrateurs).</p>
       </div>
 
       <div className="card flex items-center gap-4 p-4">
         <Logo height={48} />
         <div>
-          <p className="font-semibold text-gray-900">TPF Recyclage</p>
-          <p className="text-xs text-gray-500">
+          <p className="font-semibold text-gray-900 dark:text-slate-100">TPF Recyclage</p>
+          <p className="text-xs text-gray-500 dark:text-slate-400">
             Ce logo est utilise sur la page de connexion, la barre laterale, le tableau de bord et les exports PDF/Excel.
-            Remplacez <code className="rounded bg-gray-100 px-1">public/logo-tpf.svg</code> par le fichier officiel pour le mettre a jour partout.
+            Remplacez <code className="rounded bg-gray-100 dark:bg-slate-700 px-1">public/logo-tpf.svg</code> par le fichier officiel pour le mettre a jour partout.
           </p>
         </div>
       </div>
 
       <div className="card overflow-x-auto">
-        <h2 className="border-b border-gray-100 p-4 text-lg font-semibold text-gray-900">Utilisateurs et roles</h2>
+        <h2 className="border-b border-gray-100 dark:border-slate-700 p-4 text-lg font-semibold text-gray-900 dark:text-slate-100">Utilisateurs et roles</h2>
         <table className="table-base">
           <thead>
             <tr>
@@ -70,19 +70,19 @@ export default async function SettingsPage() {
             ))}
             {users.length === 0 && (
               <tr>
-                <td colSpan={3} className="py-6 text-center text-gray-400">Aucun utilisateur.</td>
+                <td colSpan={3} className="py-6 text-center text-gray-400 dark:text-slate-500">Aucun utilisateur.</td>
               </tr>
             )}
           </tbody>
         </table>
-        <p className="border-t border-gray-100 p-4 text-xs text-gray-500">
+        <p className="border-t border-gray-100 dark:border-slate-700 p-4 text-xs text-gray-500 dark:text-slate-400">
           Les comptes sont crees depuis le tableau de bord Supabase (Authentication). Un profil est genere automatiquement
           au premier login ; attribuez ensuite le role adapte ici.
         </p>
       </div>
 
       <div className="card space-y-4 p-4">
-        <h2 className="text-lg font-semibold text-gray-900">Produits</h2>
+        <h2 className="text-lg font-semibold text-gray-900 dark:text-slate-100">Produits</h2>
         <ProductForm action={createProductAction} />
         <div className="overflow-x-auto">
           <table className="table-base">
@@ -104,7 +104,7 @@ export default async function SettingsPage() {
                     <PriceInlineForm productId={p.id} currentPrice={p.price_per_ton} action={updateProductPriceAction} />
                   </td>
                   <td>
-                    <span className={`badge ${p.is_active ? "bg-tpf-green-light text-tpf-green" : "bg-gray-100 text-gray-500"}`}>
+                    <span className={`badge ${p.is_active ? "bg-tpf-green-light text-tpf-green" : "bg-gray-100 dark:bg-slate-700 text-gray-500 dark:text-slate-400"}`}>
                       {p.is_active ? "Actif" : "Inactif"}
                     </span>
                   </td>
@@ -121,7 +121,7 @@ export default async function SettingsPage() {
               ))}
               {productList.length === 0 && (
                 <tr>
-                  <td colSpan={5} className="py-6 text-center text-gray-400">Aucun produit.</td>
+                  <td colSpan={5} className="py-6 text-center text-gray-400 dark:text-slate-500">Aucun produit.</td>
                 </tr>
               )}
             </tbody>
@@ -129,8 +129,8 @@ export default async function SettingsPage() {
         </div>
       </div>
 
-      <div className="card p-4 text-sm text-gray-600">
-        <h2 className="mb-2 text-lg font-semibold text-gray-900">Roles disponibles</h2>
+      <div className="card p-4 text-sm text-gray-600 dark:text-slate-400">
+        <h2 className="mb-2 text-lg font-semibold text-gray-900 dark:text-slate-100">Roles disponibles</h2>
         <ul className="list-inside list-disc space-y-1">
           {Object.entries(ROLE_LABELS).map(([key, label]) => (
             <li key={key}><span className="font-medium">{label}</span></li>

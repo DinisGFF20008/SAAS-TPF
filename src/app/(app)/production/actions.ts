@@ -12,6 +12,9 @@ const productionSchema = z.object({
   end_time: z.string().min(1),
   product_id: z.string().uuid("Produit requis"),
   tonnage_declared_kg: z.coerce.number().min(0),
+  stops_count: z.union([z.coerce.number().int().min(0), z.literal("")]).optional(),
+  downtime_minutes: z.union([z.coerce.number().min(0), z.literal("")]).optional(),
+  downtime_cause: z.string().optional(),
   operator: z.string().optional(),
   observation: z.enum(["Normal", "Panne", "Arret", "Bourrage", "Entretien", "Manque_matiere"]),
   notes: z.string().optional(),
@@ -38,6 +41,9 @@ export async function createProductionLogAction(formData: FormData) {
       end_time: data.end_time,
       product_id: data.product_id,
       tonnage_declared_kg: data.tonnage_declared_kg,
+      stops_count: data.stops_count === "" || data.stops_count === undefined ? 0 : data.stops_count,
+      downtime_minutes: data.downtime_minutes === "" || data.downtime_minutes === undefined ? 0 : data.downtime_minutes,
+      downtime_cause: data.downtime_cause || null,
       operator: data.operator || null,
       observation: data.observation,
       notes: data.notes || null,
@@ -63,4 +69,16 @@ export async function createProductionLogAction(formData: FormData) {
   revalidatePath("/dashboard");
   revalidatePath("/stocks");
   return { success: true };
+}
+
+export async function deleteProductionLogAction(formData: FormData) {
+  const id = formData.get("id") as string;
+  const supabase = createSupabaseServerClient();
+
+  await supabase.from("stock_movements").delete().match({ reference_type: "production_log", reference_id: id });
+  await supabase.from("production_logs").delete().eq("id", id);
+
+  revalidatePath("/production");
+  revalidatePath("/dashboard");
+  revalidatePath("/stocks");
 }

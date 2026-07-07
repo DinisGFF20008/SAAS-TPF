@@ -4,6 +4,8 @@ import {
   ResponsiveContainer,
   BarChart,
   Bar,
+  LineChart,
+  Line,
   XAxis,
   YAxis,
   Tooltip,
@@ -59,6 +61,61 @@ export function TruckTypePieChart({
         <Tooltip />
         <Legend />
       </PieChart>
+    </ResponsiveContainer>
+  );
+}
+
+export function TrendLineChart({
+  data,
+  dataKey,
+  name,
+  color = "#0B3D63",
+}: {
+  data: { label: string; value: number }[];
+  dataKey?: string;
+  name: string;
+  color?: string;
+}) {
+  return (
+    <ResponsiveContainer width="100%" height={220}>
+      <LineChart data={data}>
+        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E5E7EB" />
+        <XAxis dataKey="label" tick={{ fontSize: 11 }} />
+        <YAxis tick={{ fontSize: 11 }} />
+        <Tooltip />
+        <Line
+          type="monotone"
+          dataKey={dataKey ?? "value"}
+          name={name}
+          stroke={color}
+          strokeWidth={2}
+          dot={false}
+          isAnimationActive={false}
+        />
+      </LineChart>
+    </ResponsiveContainer>
+  );
+}
+
+export function MonthlyComparisonChart({
+  data,
+  bars,
+}: {
+  data: Record<string, string | number>[];
+  bars: { dataKey: string; name: string; color: string }[];
+}) {
+  return (
+    <ResponsiveContainer width="100%" height={280}>
+      <BarChart data={data}>
+        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E5E7EB" />
+        <XAxis dataKey="label" tick={{ fontSize: 11 }} />
+        <YAxis tick={{ fontSize: 11 }} />
+        <Tooltip />
+        <Legend />
+        {bars.map((b) => (
+          <Bar key={b.dataKey} dataKey={b.dataKey} name={b.name} fill={b.color} radius={[4, 4, 0, 0]} />
+        ))}
+      </BarChart>
     </ResponsiveContainer>
   );
 }
