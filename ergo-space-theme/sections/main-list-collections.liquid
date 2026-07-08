@@ -1,0 +1,72 @@
+<section class="list-collections section-spacing-small">
+  <div class="page-width">
+    <h1 class="section-heading">{{ section.settings.title | default: 'Collections' }}</h1>
+
+    {%- paginate collections by 12 -%}
+      <div class="featured-collections__grid featured-collections__grid--3">
+        {%- for collection in collections -%}
+          <a href="{{ collection.url }}" class="collection-card">
+            <div class="collection-card__media">
+              {%- if collection.featured_image != blank -%}
+                {{
+                  collection.featured_image
+                  | image_url: width: 1200
+                  | image_tag:
+                    class: 'collection-card__image',
+                    sizes: '(min-width: 990px) 33vw, (min-width: 750px) 50vw, 100vw',
+                    widths: '350, 550, 750, 1100',
+                    alt: collection.featured_image.alt
+                }}
+              {%- else -%}
+                {{ 'collection-2' | placeholder_svg_tag: 'collection-card__image collection-card__image--placeholder' }}
+              {%- endif -%}
+            </div>
+            <div class="collection-card__content">
+              <h2 class="collection-card__title">{{ collection.title }}</h2>
+              <span class="collection-card__link-label">
+                {{ 'sections.featured_collections.shop_collection' | t }}
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+            </div>
+          </a>
+        {%- endfor -%}
+      </div>
+
+      {%- if paginate.pages > 1 -%}
+        <nav class="pagination" role="navigation" aria-label="{{ 'general.pagination.label' | t }}">
+          {%- if paginate.previous -%}
+            <a href="{{ paginate.previous.url }}" class="pagination__item pagination__item--arrow">&larr; {{ 'general.pagination.previous' | t }}</a>
+          {%- endif -%}
+          {%- for part in paginate.parts -%}
+            {%- if part.is_link -%}
+              <a href="{{ part.url }}" class="pagination__item">{{ part.title }}</a>
+            {%- elsif part.title == paginate.current_page -%}
+              <span class="pagination__item pagination__item--current" aria-current="page">{{ part.title }}</span>
+            {%- else -%}
+              <span class="pagination__item pagination__item--ellipsis">{{ part.title }}</span>
+            {%- endif -%}
+          {%- endfor -%}
+          {%- if paginate.next -%}
+            <a href="{{ paginate.next.url }}" class="pagination__item pagination__item--arrow">{{ 'general.pagination.next' | t }} &rarr;</a>
+          {%- endif -%}
+        </nav>
+      {%- endif -%}
+    {%- endpaginate -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Collections list",
+  "tag": "section",
+  "class": "section-main-list-collections",
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Heading",
+      "default": "Collections"
+    }
+  ]
+}
+{% endschema %}

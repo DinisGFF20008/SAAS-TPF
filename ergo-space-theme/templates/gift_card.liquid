@@ -1,0 +1,34 @@
+{% layout none %}
+<!doctype html>
+<html lang="{{ request.locale.iso_code }}">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ shop.name }} — Gift card</title>
+    <meta name="robots" content="noindex">
+    {{ 'base.css' | asset_url | stylesheet_tag }}
+    <style>
+      body { background: #F5F5F2; }
+      .gift-card-page { max-width: 480px; margin: 60px auto; padding: 40px; background: #fff; border-radius: 16px; text-align: center; }
+      .gift-card-page__code { display: inline-block; margin: 24px 0; padding: 14px 24px; border: 1px dashed #6B8F71; border-radius: 8px; font-size: 1.3rem; letter-spacing: 2px; }
+      .gift-card-page__amount { font-size: 2rem; font-weight: 700; }
+    </style>
+  </head>
+  <body>
+    <div class="gift-card-page">
+      <h1>{{ shop.name }}</h1>
+      <p>Gift card</p>
+      <p class="gift-card-page__amount">{{ gift_card.initial_value | money }}</p>
+      {%- if gift_card.enabled == false or gift_card.expired -%}
+        <p>This gift card has expired.</p>
+      {%- else -%}
+        <div class="gift-card-page__code">{{ gift_card.code | format_code }}</div>
+        {%- if gift_card.balance != gift_card.initial_value -%}
+          <p>Remaining balance: {{ gift_card.balance | money }}</p>
+        {%- endif -%}
+        <p>Use this code at checkout to redeem your gift card.</p>
+      {%- endif -%}
+      <a class="button button--primary" href="{{ shop.url }}">Start shopping</a>
+    </div>
+  </body>
+</html>

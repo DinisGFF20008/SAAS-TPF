@@ -1,0 +1,17 @@
+<section class="page section-spacing-small">
+  <div class="page-width page-width--narrow">
+    <h1 class="section-heading">{{ page.title }}</h1>
+    <div class="page__content rte">
+      {{ page.content }}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Page",
+  "tag": "section",
+  "class": "section-main-page",
+  "settings": []
+}
+{% endschema %}

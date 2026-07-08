@@ -1,0 +1,20 @@
+<section class="page-404 section-spacing">
+  <div class="page-width page-width--narrow">
+    <div class="empty-state">
+      <h1 class="section-heading">{{ 'general.404.title' | t }}</h1>
+      <p>{{ 'general.404.subtext' | t }}</p>
+      <a href="{{ routes.root_url }}" class="button button--primary">
+        {{ 'general.404.back_home' | t }}
+      </a>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "404 page",
+  "tag": "section",
+  "class": "section-main-404",
+  "settings": []
+}
+{% endschema %}

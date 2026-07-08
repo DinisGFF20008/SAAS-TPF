@@ -1,0 +1,63 @@
+<section class="blog section-spacing-small">
+  <div class="page-width">
+    <h1 class="section-heading">{{ blog.title }}</h1>
+
+    {%- paginate blog.articles by 9 -%}
+      <div class="blog__grid">
+        {%- for article in blog.articles -%}
+          <a href="{{ article.url }}" class="article-card">
+            <div class="article-card__media">
+              {%- if article.image -%}
+                {{
+                  article.image
+                  | image_url: width: 900
+                  | image_tag:
+                    class: 'article-card__image',
+                    sizes: '(min-width: 990px) 33vw, 100vw',
+                    widths: '350, 550, 750, 900',
+                    alt: article.image.alt
+                }}
+              {%- else -%}
+                {{ 'image' | placeholder_svg_tag: 'article-card__image article-card__image--placeholder' }}
+              {%- endif -%}
+            </div>
+            <div class="article-card__content">
+              <p class="article-card__meta">{{ article.published_at | date: format: 'month_day_year' }}</p>
+              <h2 class="article-card__title">{{ article.title }}</h2>
+              <p class="article-card__excerpt">{{ article.excerpt_or_content | strip_html | truncate: 130 }}</p>
+            </div>
+          </a>
+        {%- endfor -%}
+      </div>
+
+      {%- if paginate.pages > 1 -%}
+        <nav class="pagination" role="navigation" aria-label="{{ 'general.pagination.label' | t }}">
+          {%- if paginate.previous -%}
+            <a href="{{ paginate.previous.url }}" class="pagination__item pagination__item--arrow">&larr; {{ 'general.pagination.previous' | t }}</a>
+          {%- endif -%}
+          {%- for part in paginate.parts -%}
+            {%- if part.is_link -%}
+              <a href="{{ part.url }}" class="pagination__item">{{ part.title }}</a>
+            {%- elsif part.title == paginate.current_page -%}
+              <span class="pagination__item pagination__item--current" aria-current="page">{{ part.title }}</span>
+            {%- else -%}
+              <span class="pagination__item pagination__item--ellipsis">{{ part.title }}</span>
+            {%- endif -%}
+          {%- endfor -%}
+          {%- if paginate.next -%}
+            <a href="{{ paginate.next.url }}" class="pagination__item pagination__item--arrow">{{ 'general.pagination.next' | t }} &rarr;</a>
+          {%- endif -%}
+        </nav>
+      {%- endif -%}
+    {%- endpaginate -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Blog page",
+  "tag": "section",
+  "class": "section-main-blog",
+  "settings": []
+}
+{% endschema %}

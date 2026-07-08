@@ -1,0 +1,224 @@
+<section class="product section-spacing-small">
+  <div class="page-width">
+    <div class="product__grid">
+      <div class="product__media">
+        {%- if product.media.size > 0 -%}
+          <div class="product__gallery">
+            {%- for media in product.media limit: 5 -%}
+              <div class="product__media-item{% if forloop.first %} product__media-item--featured{% endif %}">
+                {%- if media.media_type == 'image' -%}
+                  {{
+                    media
+                    | image_url: width: 1500
+                    | image_tag:
+                      class: 'product__image',
+                      sizes: '(min-width: 990px) 50vw, 100vw',
+                      widths: '400, 600, 900, 1200, 1500',
+                      alt: media.alt
+                  }}
+                {%- else -%}
+                  {{ media | media_tag: class: 'product__image' }}
+                {%- endif -%}
+              </div>
+            {%- endfor -%}
+          </div>
+        {%- else -%}
+          <div class="product__media-item product__media-item--featured">
+            {{ 'product-1' | placeholder_svg_tag: 'product__image product__image--placeholder' }}
+          </div>
+        {%- endif -%}
+      </div>
+
+      <div class="product__info">
+        {%- for block in section.blocks -%}
+          {%- case block.type -%}
+            {%- when 'vendor' -%}
+              {%- if product.vendor != blank -%}
+                <p class="product__vendor" {{ block.shopify_attributes }}>{{ product.vendor }}</p>
+              {%- endif -%}
+
+            {%- when 'title' -%}
+              <h1 class="product__title" {{ block.shopify_attributes }}>{{ product.title | default: 'Example product' }}</h1>
+
+            {%- when 'price' -%}
+              <div class="product__price" id="ProductPrice-{{ section.id }}" {{ block.shopify_attributes }}>
+                {% render 'price', product: product, use_variant: true %}
+              </div>
+
+            {%- when 'buy_buttons' -%}
+              <div {{ block.shopify_attributes }}>
+                {%- assign current_variant = product.selected_or_first_available_variant -%}
+                {%- form 'product', product, class: 'product-form', id: 'ProductForm' -%}
+                  {%- unless product.has_only_default_variant -%}
+                    <div class="product-form__field">
+                      <label class="product-form__label" for="Variants-{{ section.id }}">
+                        {{ 'products.product.choose_variant' | t }}
+                      </label>
+                      <select
+                        name="id"
+                        id="Variants-{{ section.id }}"
+                        class="product-form__select"
+                        data-variant-select
+                      >
+                        {%- for variant in product.variants -%}
+                          <option
+                            value="{{ variant.id }}"
+                            {% if variant == current_variant %}selected="selected"{% endif %}
+                            {% unless variant.available %}disabled{% endunless %}
+                            data-price="{{ variant.price | money }}"
+                            {% if variant.compare_at_price > variant.price %}data-compare-price="{{ variant.compare_at_price | money }}"{% endif %}
+                          >
+                            {{ variant.title }}
+                            {%- unless variant.available %} — {{ 'products.product.sold_out' | t }}{% endunless %}
+                          </option>
+                        {%- endfor -%}
+                      </select>
+                    </div>
+                  {%- else -%}
+                    <input type="hidden" name="id" value="{{ current_variant.id }}">
+                  {%- endunless -%}
+
+                  <div class="product-form__field">
+                    <label class="product-form__label" for="Quantity-{{ section.id }}">
+                      {{ 'products.product.quantity' | t }}
+                    </label>
+                    <input
+                      type="number"
+                      name="quantity"
+                      id="Quantity-{{ section.id }}"
+                      class="product-form__quantity"
+                      min="1"
+                      value="1"
+                    >
+                  </div>
+
+                  <div class="product-form__buttons">
+                    <button
+                      type="submit"
+                      name="add"
+                      class="button button--primary button--large button--full"
+                      data-sold-out-text="{{ 'products.product.sold_out' | t | escape }}"
+                      {% if current_variant.available == false %}disabled{% endif %}
+                    >
+                      {%- if current_variant.available -%}
+                        {{ 'products.product.add_to_cart' | t }}
+                      {%- else -%}
+                        {{ 'products.product.sold_out' | t }}
+                      {%- endif -%}
+                    </button>
+                    {%- if settings.show_dynamic_checkout -%}
+                      {{ form | payment_button }}
+                    {%- endif -%}
+                  </div>
+                {%- endform -%}
+              </div>
+
+            {%- when 'description' -%}
+              {%- if product.description != blank -%}
+                <div class="product__description rte" {{ block.shopify_attributes }}>
+                  {{ product.description }}
+                </div>
+              {%- endif -%}
+
+            {%- when 'text' -%}
+              {%- if block.settings.text != blank -%}
+                <div class="product__custom-text rte" {{ block.shopify_attributes }}>
+                  {{ block.settings.text }}
+                </div>
+              {%- endif -%}
+
+            {%- when 'guarantees' -%}
+              <ul class="product__guarantees list-unstyled" role="list" {{ block.shopify_attributes }}>
+                {%- if block.settings.item_1 != blank -%}<li>{{ block.settings.item_1 }}</li>{%- endif -%}
+                {%- if block.settings.item_2 != blank -%}<li>{{ block.settings.item_2 }}</li>{%- endif -%}
+                {%- if block.settings.item_3 != blank -%}<li>{{ block.settings.item_3 }}</li>{%- endif -%}
+              </ul>
+
+            {%- when 'share' -%}
+              <div class="product__share" {{ block.shopify_attributes }}>
+                <a href="https://www.facebook.com/sharer/sharer.php?u={{ shop.url | append: product.url | url_encode }}" target="_blank" rel="noopener">Facebook</a>
+                <a href="https://x.com/intent/post?url={{ shop.url | append: product.url | url_encode }}&text={{ product.title | url_encode }}" target="_blank" rel="noopener">X</a>
+                <a href="https://pinterest.com/pin/create/button/?url={{ shop.url | append: product.url | url_encode }}" target="_blank" rel="noopener">Pinterest</a>
+              </div>
+          {%- endcase -%}
+        {%- endfor -%}
+      </div>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Product page",
+  "tag": "section",
+  "class": "section-main-product",
+  "blocks": [
+    {
+      "type": "vendor",
+      "name": "Vendor",
+      "limit": 1
+    },
+    {
+      "type": "title",
+      "name": "Title",
+      "limit": 1
+    },
+    {
+      "type": "price",
+      "name": "Price",
+      "limit": 1
+    },
+    {
+      "type": "buy_buttons",
+      "name": "Buy buttons",
+      "limit": 1
+    },
+    {
+      "type": "description",
+      "name": "Description",
+      "limit": 1
+    },
+    {
+      "type": "text",
+      "name": "Custom text",
+      "settings": [
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Text"
+        }
+      ]
+    },
+    {
+      "type": "guarantees",
+      "name": "Guarantees",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "item_1",
+          "label": "Item 1",
+          "default": "✓ Free shipping over $50"
+        },
+        {
+          "type": "text",
+          "id": "item_2",
+          "label": "Item 2",
+          "default": "✓ 30-day easy returns"
+        },
+        {
+          "type": "text",
+          "id": "item_3",
+          "label": "Item 3",
+          "default": "✓ 2-year warranty"
+        }
+      ]
+    },
+    {
+      "type": "share",
+      "name": "Share buttons",
+      "limit": 1
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,239 @@
+{
+  "sections": {
+    "hero": {
+      "type": "hero",
+      "settings": {
+        "subheading": "Premium ergonomic accessories",
+        "heading": "Transform your workspace into a place of comfort and productivity.",
+        "text": "<p>Thoughtfully designed accessories for your desk, your posture and your focus.</p>",
+        "button_label": "Shop Now",
+        "text_alignment": "center"
+      }
+    },
+    "featured_collections": {
+      "type": "featured-collections",
+      "blocks": {
+        "collection_comfort": {
+          "type": "collection",
+          "settings": {
+            "title": "Comfort",
+            "description": "Support your posture all day long."
+          }
+        },
+        "collection_workspace": {
+          "type": "collection",
+          "settings": {
+            "title": "Workspace",
+            "description": "Stands, mats and desk essentials."
+          }
+        },
+        "collection_organization": {
+          "type": "collection",
+          "settings": {
+            "title": "Organization",
+            "description": "A tidy desk for a clear mind."
+          }
+        },
+        "collection_productivity": {
+          "type": "collection",
+          "settings": {
+            "title": "Productivity",
+            "description": "Tools that keep you focused."
+          }
+        }
+      },
+      "block_order": [
+        "collection_comfort",
+        "collection_workspace",
+        "collection_organization",
+        "collection_productivity"
+      ],
+      "settings": {
+        "heading": "Shop by collection",
+        "subheading": "Everything you need for a healthier, better organized desk."
+      }
+    },
+    "best_sellers": {
+      "type": "featured-products",
+      "settings": {
+        "heading": "Our best-sellers",
+        "subheading": "The favorites our customers use every single day.",
+        "products_to_show": 8,
+        "columns": 4,
+        "show_view_all": true
+      }
+    },
+    "bundles": {
+      "type": "bundle-section",
+      "blocks": {
+        "bundle_teletravail": {
+          "type": "bundle",
+          "settings": {
+            "title": "Pack Télétravail",
+            "description": "<p>Laptop stand, vertical mouse and ergonomic mouse pad — the remote work essentials.</p>",
+            "badge": "Popular",
+            "price_text": "From $119",
+            "button_label": "Shop the bundle"
+          }
+        },
+        "bundle_confort": {
+          "type": "bundle",
+          "settings": {
+            "title": "Pack Confort",
+            "description": "<p>Lumbar pillow, seat cushion and footrest for all-day sitting comfort.</p>",
+            "badge": "Best value",
+            "highlight": true,
+            "price_text": "From $139",
+            "button_label": "Shop the bundle"
+          }
+        },
+        "bundle_bureau": {
+          "type": "bundle",
+          "settings": {
+            "title": "Pack Bureau Premium",
+            "description": "<p>XXL desk mat, monitor light bar and cable organizer for a flawless setup.</p>",
+            "price_text": "From $159",
+            "button_label": "Shop the bundle"
+          }
+        }
+      },
+      "block_order": ["bundle_teletravail", "bundle_confort", "bundle_bureau"],
+      "settings": {
+        "heading": "Save with our bundles",
+        "subheading": "Complete setups, carefully curated — at a better price.",
+        "background_style": "surface"
+      }
+    },
+    "benefits": {
+      "type": "benefits",
+      "blocks": {
+        "benefit_comfort": {
+          "type": "benefit",
+          "settings": {
+            "icon": "comfort",
+            "title": "Ergonomic comfort",
+            "text": "Designed to support your posture and reduce strain, hour after hour."
+          }
+        },
+        "benefit_design": {
+          "type": "benefit",
+          "settings": {
+            "icon": "design",
+            "title": "Modern design",
+            "text": "Clean, premium materials that look at home on any desk."
+          }
+        },
+        "benefit_organization": {
+          "type": "benefit",
+          "settings": {
+            "icon": "organization",
+            "title": "Organized workspace",
+            "text": "Smart accessories that keep everything in its place."
+          }
+        },
+        "benefit_shipping": {
+          "type": "benefit",
+          "settings": {
+            "icon": "shipping",
+            "title": "Fast shipping",
+            "text": "Quick, tracked delivery so you can upgrade your setup sooner."
+          }
+        }
+      },
+      "block_order": [
+        "benefit_comfort",
+        "benefit_design",
+        "benefit_organization",
+        "benefit_shipping"
+      ],
+      "settings": {
+        "heading": "Why Ergo Space"
+      }
+    },
+    "testimonials": {
+      "type": "testimonials",
+      "blocks": {
+        "testimonial_1": {
+          "type": "testimonial",
+          "settings": {
+            "rating": 5,
+            "quote": "The lumbar pillow and footrest transformed my home office. I can finally work a full day without back pain.",
+            "author": "Claire D.",
+            "detail": "Verified buyer — Pack Confort"
+          }
+        },
+        "testimonial_2": {
+          "type": "testimonial",
+          "settings": {
+            "rating": 5,
+            "quote": "Beautiful, minimal design. The aluminum laptop stand feels incredibly premium and my desk has never looked this clean.",
+            "author": "Thomas B.",
+            "detail": "Verified buyer — Aluminum laptop stand"
+          }
+        },
+        "testimonial_3": {
+          "type": "testimonial",
+          "settings": {
+            "rating": 5,
+            "quote": "Fast shipping and great quality. The vertical mouse took two days to get used to and now I can't go back.",
+            "author": "Sofia R.",
+            "detail": "Verified buyer — Vertical ergonomic mouse"
+          }
+        }
+      },
+      "block_order": ["testimonial_1", "testimonial_2", "testimonial_3"],
+      "settings": {
+        "heading": "What our customers say",
+        "subheading": "Thousands of desks upgraded — here is what people think."
+      }
+    },
+    "faq": {
+      "type": "faq",
+      "blocks": {
+        "faq_shipping": {
+          "type": "question",
+          "settings": {
+            "question": "How long does shipping take?",
+            "answer": "<p>Orders are prepared within 24–48 hours and delivered in 3 to 7 business days with tracking.</p>"
+          }
+        },
+        "faq_returns": {
+          "type": "question",
+          "settings": {
+            "question": "Can I return a product?",
+            "answer": "<p>Yes — you have 30 days after delivery to change your mind. Returns are simple and fast.</p>"
+          }
+        },
+        "faq_compatibility": {
+          "type": "question",
+          "settings": {
+            "question": "Are your products compatible with any desk setup?",
+            "answer": "<p>Our accessories are designed to be universal: laptop stands fit 10\" to 17\" laptops, and our mats and organizers suit any desk.</p>"
+          }
+        },
+        "faq_bundles": {
+          "type": "question",
+          "settings": {
+            "question": "Do the bundles really save money?",
+            "answer": "<p>Yes. Each bundle is priced below the total of the individual products, so you save while completing your setup.</p>"
+          }
+        }
+      },
+      "block_order": ["faq_shipping", "faq_returns", "faq_compatibility", "faq_bundles"],
+      "settings": {
+        "heading": "Frequently asked questions",
+        "subheading": "Everything you need to know before you order.",
+        "open_first": true
+      }
+    }
+  },
+  "order": [
+    "hero",
+    "featured_collections",
+    "best_sellers",
+    "bundles",
+    "benefits",
+    "testimonials",
+    "faq"
+  ]
+}

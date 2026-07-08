@@ -1,0 +1,37 @@
+{%- comment -%}
+  Renders a product price with sale / from logic.
+
+  Accepts:
+  - product: {Object} Product Liquid object
+  - use_variant: {Boolean} Use the selected variant price instead of the product price
+
+  Usage:
+  {% render 'price', product: product %}
+{%- endcomment -%}
+
+{%- liquid
+  if use_variant
+    assign target = product.selected_or_first_available_variant
+  else
+    assign target = product
+  endif
+
+  assign price = target.price | default: 0
+  assign compare_at_price = target.compare_at_price
+  assign money_price = price | money
+-%}
+
+{%- if compare_at_price > price -%}
+  <span class="price price--sale">
+    <span class="visually-hidden">{{ 'products.product.sale_price' | t }}</span>
+    {{ price | money }}
+  </span>
+  <s class="price price--compare">
+    <span class="visually-hidden">{{ 'products.product.regular_price' | t }}</span>
+    {{ compare_at_price | money }}
+  </s>
+{%- elsif use_variant != true and product.price_varies -%}
+  <span class="price">{{ 'products.product.from_price_html' | t: price: money_price }}</span>
+{%- else -%}
+  <span class="price">{{ price | money }}</span>
+{%- endif -%}

@@ -1,0 +1,137 @@
+<section class="testimonials section-spacing{% if section.settings.background_style == 'surface' %} section--surface{% endif %}">
+  <div class="page-width">
+    {%- if section.settings.heading != blank or section.settings.subheading != blank -%}
+      <div class="section-header-block">
+        {%- if section.settings.heading != blank -%}
+          <h2 class="section-heading">{{ section.settings.heading }}</h2>
+        {%- endif -%}
+        {%- if section.settings.subheading != blank -%}
+          <p class="section-subheading">{{ section.settings.subheading }}</p>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    <div class="testimonials__grid testimonials__grid--{{ section.blocks.size | at_most: 3 }}">
+      {%- for block in section.blocks -%}
+        <figure class="testimonial" {{ block.shopify_attributes }}>
+          <div class="testimonial__stars" role="img" aria-label="{{ block.settings.rating }} / 5">
+            {%- for i in (1..5) -%}
+              <svg width="16" height="16" viewBox="0 0 24 24" class="testimonial__star{% if i > block.settings.rating %} testimonial__star--empty{% endif %}" aria-hidden="true">
+                <path d="m12 2.5 2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9 2.9-6Z" fill="currentColor"/>
+              </svg>
+            {%- endfor -%}
+          </div>
+          <blockquote class="testimonial__quote">
+            {{ block.settings.quote }}
+          </blockquote>
+          <figcaption class="testimonial__author">
+            <span class="testimonial__name">{{ block.settings.author }}</span>
+            {%- if block.settings.detail != blank -%}
+              <span class="testimonial__detail">{{ block.settings.detail }}</span>
+            {%- endif -%}
+          </figcaption>
+        </figure>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Testimonials",
+  "tag": "section",
+  "class": "section-testimonials",
+  "max_blocks": 9,
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "What our customers say"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "Thousands of desks upgraded — here is what people think."
+    },
+    {
+      "type": "select",
+      "id": "background_style",
+      "label": "Background",
+      "options": [
+        { "value": "default", "label": "Default" },
+        { "value": "surface", "label": "Soft gray" }
+      ],
+      "default": "default"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "testimonial",
+      "name": "Testimonial",
+      "settings": [
+        {
+          "type": "range",
+          "id": "rating",
+          "min": 1,
+          "max": 5,
+          "step": 1,
+          "label": "Rating",
+          "default": 5
+        },
+        {
+          "type": "textarea",
+          "id": "quote",
+          "label": "Quote",
+          "default": "This product completely changed how I work. My back thanks me every day."
+        },
+        {
+          "type": "text",
+          "id": "author",
+          "label": "Author",
+          "default": "Alex M."
+        },
+        {
+          "type": "text",
+          "id": "detail",
+          "label": "Detail",
+          "info": "E.g. \"Verified buyer\" or the product purchased",
+          "default": "Verified buyer"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Testimonials",
+      "blocks": [
+        {
+          "type": "testimonial",
+          "settings": {
+            "quote": "The lumbar pillow and footrest transformed my home office. I can finally work a full day without back pain.",
+            "author": "Claire D.",
+            "detail": "Verified buyer — Pack Confort"
+          }
+        },
+        {
+          "type": "testimonial",
+          "settings": {
+            "quote": "Beautiful, minimal design. The aluminum laptop stand feels incredibly premium and my desk has never looked this clean.",
+            "author": "Thomas B.",
+            "detail": "Verified buyer — Aluminum laptop stand"
+          }
+        },
+        {
+          "type": "testimonial",
+          "settings": {
+            "quote": "Fast shipping and great quality. The vertical mouse took two days to get used to and now I can't go back.",
+            "author": "Sofia R.",
+            "detail": "Verified buyer — Vertical ergonomic mouse"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

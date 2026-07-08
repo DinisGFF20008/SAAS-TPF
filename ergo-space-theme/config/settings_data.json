@@ -1,0 +1,15 @@
+{
+  "current": {
+    "color_background": "#FFFFFF",
+    "color_surface": "#F5F5F2",
+    "color_text": "#2E2E2E",
+    "color_accent": "#6B8F71",
+    "color_accent_text": "#FFFFFF",
+    "page_width": 1200,
+    "section_spacing": 96,
+    "card_radius": 16,
+    "button_radius": 8,
+    "show_dynamic_checkout": true,
+    "show_cart_note": true
+  }
+}
