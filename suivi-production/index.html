@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<title>TPF — Suivi Production Concasseur</title>
+<style>
+  :root {
+    --bleu: #0B5CA8;
+    --bleu-fonce: #084a87;
+    --gris: #8C939B;
+    --fond: #f2f4f7;
+    --carte: #ffffff;
+    --texte: #1f2937;
+    --texte-2: #6b7280;
+    --bord: #d8dde3;
+    --ok: #15803d;
+    --danger: #b91c1c;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--fond);
+    color: var(--texte);
+    font-size: 16px;
+    padding-bottom: 70px;
+  }
+
+  /* ---------- En-tête ---------- */
+  header {
+    background: #fff;
+    border-bottom: 3px solid var(--bleu);
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  header img { height: 40px; width: auto; }
+  header .titre { font-size: 15px; font-weight: 700; line-height: 1.25; }
+  header .titre small { display: block; font-weight: 400; color: var(--texte-2); font-size: 12px; }
+
+  /* ---------- Navigation ---------- */
+  nav {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: #fff;
+    border-top: 1px solid var(--bord);
+    display: flex;
+    z-index: 30;
+  }
+  nav button {
+    flex: 1;
+    border: none;
+    background: none;
+    padding: 9px 2px 10px;
+    font-size: 11px;
+    color: var(--texte-2);
+    cursor: pointer;
+    line-height: 1.3;
+  }
+  nav button .ico { display: block; font-size: 20px; }
+  nav button.actif { color: var(--bleu); font-weight: 700; }
+
+  main { max-width: 860px; margin: 0 auto; padding: 14px; }
+  .onglet { display: none; }
+  .onglet.actif { display: block; }
+
+  h2 { font-size: 18px; margin: 6px 0 12px; color: var(--bleu-fonce); }
+  h3 { font-size: 15px; margin: 14px 0 8px; }
+
+  .carte {
+    background: var(--carte);
+    border: 1px solid var(--bord);
+    border-radius: var(--radius);
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+
+  /* ---------- Formulaires ---------- */
+  label { display: block; font-size: 13px; font-weight: 600; margin: 10px 0 4px; color: var(--texte); }
+  input, select, textarea {
+    width: 100%;
+    padding: 11px 10px;
+    font-size: 16px;
+    border: 1px solid var(--bord);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--texte);
+  }
+  input:focus, select:focus { outline: 2px solid var(--bleu); border-color: var(--bleu); }
+  .grille2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+  @media (max-width: 480px) { .grille2.serree { grid-template-columns: 1fr 1fr; } }
+
+  .btn {
+    display: inline-block;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 18px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    background: var(--bleu);
+    color: #fff;
+    margin: 6px 6px 0 0;
+  }
+  .btn:active { background: var(--bleu-fonce); }
+  .btn.sec { background: #e5e9ee; color: var(--texte); }
+  .btn.danger { background: var(--danger); }
+  .btn.ok { background: var(--ok); }
+  .btn.large { width: 100%; margin-right: 0; }
+  .btn[disabled] { opacity: .5; cursor: default; }
+
+  .note { font-size: 12.5px; color: var(--texte-2); margin-top: 6px; }
+  .avert { background: #fef3c7; border: 1px solid #fcd34d; color: #92400e; padding: 8px 10px; border-radius: 8px; font-size: 13px; margin-top: 8px; display: none; }
+
+  /* ---------- Photos ---------- */
+  .photos-apercu { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .photos-apercu .vignette { position: relative; }
+  .photos-apercu img {
+    width: 84px; height: 84px; object-fit: cover;
+    border-radius: 8px; border: 1px solid var(--bord); cursor: pointer;
+  }
+  .photos-apercu .suppr {
+    position: absolute; top: -6px; right: -6px;
+    background: var(--danger); color: #fff; border: none;
+    width: 22px; height: 22px; border-radius: 50%;
+    font-size: 13px; line-height: 1; cursor: pointer;
+  }
+
+  /* ---------- Liste des bons ---------- */
+  .bon-carte { border-left: 4px solid var(--bleu); }
+  .bon-entete { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 4px; }
+  .bon-entete .net { font-size: 18px; font-weight: 800; color: var(--bleu-fonce); }
+  .bon-detail { font-size: 13.5px; color: var(--texte-2); margin-top: 4px; line-height: 1.6; }
+  .bon-detail b { color: var(--texte); font-weight: 600; }
+  .bon-actions { margin-top: 8px; }
+  .bon-actions .btn { padding: 8px 14px; font-size: 13px; }
+  .mini-photos img { width: 52px; height: 52px; object-fit: cover; border-radius: 6px; border: 1px solid var(--bord); margin: 6px 6px 0 0; cursor: pointer; }
+
+  /* ---------- Stats ---------- */
+  .stats-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+  .stat {
+    background: var(--carte); border: 1px solid var(--bord); border-radius: var(--radius);
+    padding: 12px; text-align: center;
+  }
+  .stat .val { font-size: 22px; font-weight: 800; color: var(--bleu-fonce); }
+  .stat .lib { font-size: 12px; color: var(--texte-2); margin-top: 2px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th, td { padding: 7px 8px; border-bottom: 1px solid var(--bord); text-align: left; }
+  th { background: #eef2f6; font-size: 12px; text-transform: uppercase; letter-spacing: .03em; color: var(--texte-2); }
+  td.num, th.num { text-align: right; white-space: nowrap; }
+  .table-scroll { overflow-x: auto; }
+
+  /* ---------- Visionneuse photo ---------- */
+  #visionneuse {
+    display: none; position: fixed; inset: 0; z-index: 100;
+    background: rgba(0,0,0,.88); align-items: center; justify-content: center; flex-direction: column;
+  }
+  #visionneuse.ouverte { display: flex; }
+  #visionneuse img { max-width: 96vw; max-height: 84vh; border-radius: 6px; }
+  #visionneuse button { margin-top: 14px; }
+
+  /* ---------- Rapport / impression ---------- */
+  #zone-rapport { background: #fff; border: 1px solid var(--bord); border-radius: var(--radius); padding: 18px; }
+  #zone-rapport .rap-entete { display: flex; align-items: center; gap: 14px; border-bottom: 3px solid var(--bleu); padding-bottom: 12px; margin-bottom: 14px; }
+  #zone-rapport .rap-entete img { height: 44px; }
+  #zone-rapport h1 { font-size: 19px; color: var(--bleu-fonce); }
+  #zone-rapport .rap-sous { font-size: 13px; color: var(--texte-2); }
+  #zone-rapport h3 { color: var(--bleu-fonce); border-bottom: 1px solid var(--bord); padding-bottom: 3px; }
+  .rap-pied { margin-top: 18px; font-size: 11.5px; color: var(--texte-2); border-top: 1px solid var(--bord); padding-top: 8px; }
+
+  @media print {
+    body { background: #fff; padding: 0; }
+    body * { visibility: hidden; }
+    #zone-rapport, #zone-rapport * { visibility: visible; }
+    #zone-rapport { position: absolute; left: 0; top: 0; width: 100%; border: none; border-radius: 0; }
+    nav, header { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <img id="logo-app" src="assets/logo-tpf.png" alt="Logo TPF">
+  <div class="titre">Suivi Production Concasseur<small>Groupe TPF — bons de pesée</small></div>
+</header>
+
+<main>
+
+  <!-- ============ ONGLET : BONS ============ -->
+  <section id="onglet-bons" class="onglet actif">
+    <h2>Bons de pesée</h2>
+    <div class="carte">
+      <input type="search" id="recherche-bons" placeholder="🔎 Rechercher (client, produit, véhicule, n° pesée…)">
+    </div>
+    <div id="liste-bons"></div>
+  </section>
+
+  <!-- ============ ONGLET : AJOUTER ============ -->
+  <section id="onglet-ajouter" class="onglet">
+    <h2 id="titre-formulaire">Ajouter un bon</h2>
+    <div class="carte">
+
+      <label>Photos du bon de pesée</label>
+      <input type="file" id="entree-photos" accept="image/*" capture="environment" multiple>
+      <button type="button" class="btn sec" id="btn-ajouter-photo" style="margin-top:8px">📷 Ajouter photo</button>
+      <button type="button" class="btn sec" id="btn-ocr">🔍 Lecture auto (OCR)</button>
+      <div class="avert" id="avert-ocr"></div>
+      <div class="photos-apercu" id="apercu-photos"></div>
+      <p class="note">Les photos sont compressées et stockées dans le navigateur. La lecture automatique est optionnelle : si elle échoue, la saisie manuelle fonctionne toujours.</p>
+
+      <div class="grille2">
+        <div><label for="ch-date">Date</label><input type="date" id="ch-date"></div>
+        <div><label for="ch-heure">Heure</label><input type="time" id="ch-heure"></div>
+        <div><label for="ch-pesee">N° de pesée</label><input type="text" id="ch-pesee" inputmode="numeric"></div>
+        <div><label for="ch-dsd">N° DSD</label><input type="text" id="ch-dsd"></div>
+        <div><label for="ch-vehicule">Véhicule</label><input type="text" id="ch-vehicule" list="liste-vehicules"></div>
+        <div><label for="ch-client">Client</label><input type="text" id="ch-client" list="liste-clients"></div>
+        <div><label for="ch-produit">Produit</label><input type="text" id="ch-produit" list="liste-produits"></div>
+        <div><label for="ch-chantier">Chantier</label><input type="text" id="ch-chantier" list="liste-chantiers"></div>
+        <div><label for="ch-commande">Référence commande</label><input type="text" id="ch-commande"></div>
+        <div><label for="ch-operateur">Opérateur</label><input type="text" id="ch-operateur" list="liste-operateurs"></div>
+        <div><label for="ch-brut">Brut (kg)</label><input type="number" id="ch-brut" inputmode="decimal" min="0" step="any"></div>
+        <div><label for="ch-tare">PT / Tare (kg)</label><input type="number" id="ch-tare" inputmode="decimal" min="0" step="any"></div>
+      </div>
+      <label for="ch-net">Net (kg) — calculé automatiquement, corrigeable</label>
+      <input type="number" id="ch-net" inputmode="decimal" min="0" step="any">
+
+      <datalist id="liste-vehicules"></datalist>
+      <datalist id="liste-clients"></datalist>
+      <datalist id="liste-produits"></datalist>
+      <datalist id="liste-chantiers"></datalist>
+      <datalist id="liste-operateurs"></datalist>
+
+      <div class="avert" id="avert-formulaire"></div>
+      <button type="button" class="btn ok large" id="btn-valider">✔ Valider / Ajouter le bon</button>
+      <button type="button" class="btn sec large" id="btn-annuler-edition" style="display:none">Annuler la modification</button>
+    </div>
+  </section>
+
+  <!-- ============ ONGLET : STATS ============ -->
+  <section id="onglet-stats" class="onglet">
+    <h2>Statistiques</h2>
+    <div class="carte">
+      <div class="grille2">
+        <div><label for="stat-debut">Du</label><input type="date" id="stat-debut"></div>
+        <div><label for="stat-fin">Au</label><input type="date" id="stat-fin"></div>
+      </div>
+      <button type="button" class="btn" id="btn-calculer">🧮 Calculer</button>
+      <button type="button" class="btn sec" id="btn-stats-tout">Toute la période</button>
+    </div>
+    <div id="zone-stats"></div>
+  </section>
+
+  <!-- ============ ONGLET : RAPPORT ============ -->
+  <section id="onglet-rapport" class="onglet">
+    <h2>Rapport</h2>
+    <div class="carte">
+      <div class="grille2">
+        <div><label for="rap-debut">Du</label><input type="date" id="rap-debut"></div>
+        <div><label for="rap-fin">Au</label><input type="date" id="rap-fin"></div>
+      </div>
+      <button type="button" class="btn" id="btn-generer-rapport">📄 Générer le rapport</button>
+      <button type="button" class="btn ok" id="btn-export-pdf">⬇ Export PDF</button>
+      <button type="button" class="btn sec" id="btn-export-csv">⬇ Export CSV</button>
+      <p class="note">Export PDF : la fenêtre d'impression s'ouvre — choisir « Enregistrer au format PDF ».</p>
+    </div>
+    <div id="zone-rapport"><p class="note">Choisir une période puis appuyer sur « Générer le rapport ».</p></div>
+  </section>
+
+  <!-- ============ ONGLET : PARAMÈTRES ============ -->
+  <section id="onglet-parametres" class="onglet">
+    <h2>Paramètres</h2>
+    <div class="carte">
+      <h3>Stock</h3>
+      <label for="par-stock-initial">Stock initial (tonnes)</label>
+      <input type="number" id="par-stock-initial" inputmode="decimal" step="any">
+      <label for="par-production-totale">Production concasseur cumulée (tonnes)</label>
+      <input type="number" id="par-production-totale" inputmode="decimal" step="any">
+      <p class="note">Stock estimé = stock initial + production cumulée − total vendu (bons enregistrés).</p>
+      <button type="button" class="btn" id="btn-sauver-parametres">💾 Enregistrer</button>
+    </div>
+    <div class="carte">
+      <h3>Données</h3>
+      <p class="note" id="info-stockage"></p>
+      <button type="button" class="btn sec" id="btn-export-sauvegarde">⬇ Sauvegarde complète (JSON)</button>
+      <label for="entree-import" style="margin-top:12px">Restaurer une sauvegarde JSON</label>
+      <input type="file" id="entree-import" accept="application/json,.json">
+      <button type="button" class="btn danger" id="btn-tout-effacer" style="margin-top:14px">🗑 Effacer toutes les données</button>
+    </div>
+  </section>
+</main>
+
+<nav>
+  <button data-onglet="bons" class="actif"><span class="ico">📋</span>Bons</button>
+  <button data-onglet="ajouter"><span class="ico">➕</span>Ajouter</button>
+  <button data-onglet="stats"><span class="ico">📊</span>Stats</button>
+  <button data-onglet="rapport"><span class="ico">📄</span>Rapport</button>
+  <button data-onglet="parametres"><span class="ico">⚙️</span>Réglages</button>
+</nav>
+
+<div id="visionneuse">
+  <img id="visionneuse-img" alt="Photo du bon">
+  <button type="button" class="btn sec" onclick="fermerVisionneuse()">Fermer</button>
+</div>
+
+<script>
+"use strict";
+/* =====================================================================
+   TPF — Suivi Production Concasseur
+   Application 100 % locale : aucune installation, aucun serveur.
+   Données conservées dans localStorage du navigateur.
+   ===================================================================== */
+
+var CLE_BONS = "tpf_concasseur_bons";
+var CLE_PARAMS = "tpf_concasseur_params";
+
+var bons = [];
+var params = { stockInitial: 0, productionTotale: 0 };
+var photosEnCours = [];   // photos (dataURL) du formulaire en cours
+var idEnEdition = null;   // id du bon en cours de modification
+
+/* ---------- Utilitaires ---------- */
+function $(id) { return document.getElementById(id); }
+
+function chargerDonnees() {
+  try {
+    bons = JSON.parse(localStorage.getItem(CLE_BONS) || "[]");
+    if (!Array.isArray(bons)) bons = [];
+  } catch (e) { bons = []; }
+  try {
+    var p = JSON.parse(localStorage.getItem(CLE_PARAMS) || "{}");
+    params.stockInitial = Number(p.stockInitial) || 0;
+    params.productionTotale = Number(p.productionTotale) || 0;
+  } catch (e) { /* valeurs par défaut */ }
+}
+
+function sauverBons() {
+  try {
+    localStorage.setItem(CLE_BONS, JSON.stringify(bons));
+    return true;
+  } catch (e) {
+    alert("⚠ Stockage du navigateur plein : impossible d'enregistrer.\n" +
+          "Conseil : supprimer d'anciens bons ou leurs photos, ou faire une sauvegarde JSON puis effacer.");
+    return false;
+  }
+}
+
+function sauverParams() {
+  try { localStorage.setItem(CLE_PARAMS, JSON.stringify(params)); } catch (e) {}
+}
+
+function fmtT(kg) {
+  return (kg / 1000).toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+function fmtNombre(n, dec) {
+  return Number(n).toLocaleString("fr-FR", { minimumFractionDigits: dec, maximumFractionDigits: dec });
+}
+function echapper(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+  });
+}
+function dateFR(iso) {
+  if (!iso) return "";
+  var p = iso.split("-");
+  return p.length === 3 ? p[2] + "/" + p[1] + "/" + p[0] : iso;
+}
+function aujourdhuiISO() {
+  var d = new Date();
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+
+/* =====================================================================
+   NAVIGATION
+   ===================================================================== */
+document.querySelectorAll("nav button").forEach(function (b) {
+  b.addEventListener("click", function () { montrerOnglet(b.dataset.onglet); });
+});
+function montrerOnglet(nom) {
+  document.querySelectorAll(".onglet").forEach(function (s) { s.classList.remove("actif"); });
+  document.querySelectorAll("nav button").forEach(function (b) { b.classList.remove("actif"); });
+  $("onglet-" + nom).classList.add("actif");
+  document.querySelector('nav button[data-onglet="' + nom + '"]').classList.add("actif");
+  if (nom === "bons") afficherListeBons();
+  if (nom === "stats") afficherStats();
+  if (nom === "parametres") afficherInfoStockage();
+  window.scrollTo(0, 0);
+}
+
+/* =====================================================================
+   PHOTOS (compression + stockage en dataURL)
+   ===================================================================== */
+$("btn-ajouter-photo").addEventListener("click", function () { $("entree-photos").click(); });
+
+$("entree-photos").addEventListener("change", function () {
+  var fichiers = Array.prototype.slice.call(this.files || []);
+  this.value = "";
+  fichiers.forEach(function (f) {
+    compresserImage(f, function (dataURL) {
+      if (dataURL) {
+        photosEnCours.push(dataURL);
+        afficherApercuPhotos();
+      } else {
+        alert("Impossible de lire la photo « " + f.name + " ». Réessayer ou continuer en saisie manuelle.");
+      }
+    });
+  });
+});
+
+function compresserImage(fichier, cb) {
+  try {
+    var lecteur = new FileReader();
+    lecteur.onerror = function () { cb(null); };
+    lecteur.onload = function () {
+      var img = new Image();
+      img.onerror = function () { cb(null); };
+      img.onload = function () {
+        try {
+          var MAX = 1280;
+          var l = img.width, h = img.height;
+          if (l > MAX || h > MAX) {
+            if (l >= h) { h = Math.round(h * MAX / l); l = MAX; }
+            else { l = Math.round(l * MAX / h); h = MAX; }
+          }
+          var c = document.createElement("canvas");
+          c.width = l; c.height = h;
+          c.getContext("2d").drawImage(img, 0, 0, l, h);
+          cb(c.toDataURL("image/jpeg", 0.72));
+        } catch (e) { cb(lecteur.result); } // au pire : image d'origine
+      };
+      img.src = lecteur.result;
+    };
+    lecteur.readAsDataURL(fichier);
+  } catch (e) { cb(null); }
+}
+
+function afficherApercuPhotos() {
+  var zone = $("apercu-photos");
+  zone.innerHTML = "";
+  photosEnCours.forEach(function (p, i) {
+    var v = document.createElement("div");
+    v.className = "vignette";
+    var img = document.createElement("img");
+    img.src = p;
+    img.alt = "Photo " + (i + 1);
+    img.addEventListener("click", function () { ouvrirVisionneuse(p); });
+    var s = document.createElement("button");
+    s.className = "suppr";
+    s.type = "button";
+    s.textContent = "✕";
+    s.title = "Supprimer cette photo";
+    s.addEventListener("click", function () { photosEnCours.splice(i, 1); afficherApercuPhotos(); });
+    v.appendChild(img); v.appendChild(s);
+    zone.appendChild(v);
+  });
+}
+
+function ouvrirVisionneuse(src) {
+  $("visionneuse-img").src = src;
+  $("visionneuse").classList.add("ouverte");
+}
+function fermerVisionneuse() {
+  $("visionneuse").classList.remove("ouverte");
+  $("visionneuse-img").src = "";
+}
+$("visionneuse").addEventListener("click", function (e) { if (e.target === this) fermerVisionneuse(); });
+
+/* =====================================================================
+   OCR OPTIONNEL — ne bloque jamais l'application
+   Charge tesseract.js depuis internet uniquement au clic.
+   Hors connexion ou en cas d'erreur : message + saisie manuelle.
+   ===================================================================== */
+$("btn-ocr").addEventListener("click", function () {
+  var avert = $("avert-ocr");
+  avert.style.display = "block";
+  if (photosEnCours.length === 0) {
+    avert.textContent = "Ajouter d'abord une photo du bon.";
+    return;
+  }
+  avert.textContent = "Lecture en cours… (peut prendre ~30 s, nécessite internet la 1ère fois)";
+  var bouton = this;
+  bouton.disabled = true;
+
+  chargerTesseract(function (Tesseract) {
+    if (!Tesseract) {
+      avert.textContent = "Lecture automatique indisponible (pas de connexion ?). La saisie manuelle fonctionne normalement.";
+      bouton.disabled = false;
+      return;
+    }
+    Tesseract.recognize(photosEnCours[photosEnCours.length - 1], "fra")
+      .then(function (res) {
+        var n = remplirDepuisTexte(res && res.data ? res.data.text : "");
+        avert.textContent = n > 0
+          ? "Lecture terminée : " + n + " champ(s) pré-rempli(s). Vérifier et corriger si besoin."
+          : "Lecture terminée mais aucun champ reconnu. Continuer en saisie manuelle.";
+      })
+      .catch(function () {
+        avert.textContent = "La lecture automatique a échoué. Continuer en saisie manuelle.";
+      })
+      .then(function () { bouton.disabled = false; });
+  });
+});
+
+function chargerTesseract(cb) {
+  if (window.Tesseract) { cb(window.Tesseract); return; }
+  var s = document.createElement("script");
+  var fini = false;
+  var minuteur = setTimeout(function () { if (!fini) { fini = true; cb(null); } }, 20000);
+  s.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
+  s.onload = function () { if (!fini) { fini = true; clearTimeout(minuteur); cb(window.Tesseract || null); } };
+  s.onerror = function () { if (!fini) { fini = true; clearTimeout(minuteur); cb(null); } };
+  document.head.appendChild(s);
+}
+
+/* Remplit les champs vides à partir du texte OCR (au mieux, jamais bloquant). */
+function remplirDepuisTexte(texte) {
+  if (!texte) return 0;
+  var n = 0;
+  function poser(id, valeur) {
+    if (valeur && !$(id).value) { $(id).value = valeur; n++; }
+  }
+  var mDate = texte.match(/(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})/);
+  if (mDate) {
+    var an = mDate[3].length === 2 ? "20" + mDate[3] : mDate[3];
+    poser("ch-date", an + "-" + mDate[2].padStart(2, "0") + "-" + mDate[1].padStart(2, "0"));
+  }
+  var mHeure = texte.match(/(\d{1,2})[:hH](\d{2})/);
+  if (mHeure) poser("ch-heure", mHeure[1].padStart(2, "0") + ":" + mHeure[2]);
+  var mPesee = texte.match(/pes[ée]e\s*(?:n[°o]\s*)?:?\s*(\d{3,})/i);
+  if (mPesee) poser("ch-pesee", mPesee[1]);
+  var mDSD = texte.match(/DSD\s*:?\s*([A-Z0-9\-\/]{3,})/i);
+  if (mDSD) poser("ch-dsd", mDSD[1]);
+  var mBrut = texte.match(/brut\s*:?\s*([\d\s.,]{3,})\s*kg/i);
+  if (mBrut) poser("ch-brut", nettoyerKg(mBrut[1]));
+  var mTare = texte.match(/(?:tare|PT)\s*:?\s*([\d\s.,]{3,})\s*kg/i);
+  if (mTare) poser("ch-tare", nettoyerKg(mTare[1]));
+  var mNet = texte.match(/net\s*:?\s*([\d\s.,]{3,})\s*kg/i);
+  if (mNet) poser("ch-net", nettoyerKg(mNet[1]));
+  calculerNet(false);
+  return n;
+}
+function nettoyerKg(s) {
+  var v = parseFloat(String(s).replace(/\s/g, "").replace(",", "."));
+  return isFinite(v) ? String(v) : "";
+}
+
+/* =====================================================================
+   FORMULAIRE — net automatique, validation, ajout / modification
+   ===================================================================== */
+function calculerNet(forcer) {
+  var brut = parseFloat($("ch-brut").value);
+  var tare = parseFloat($("ch-tare").value);
+  if (isFinite(brut) && isFinite(tare)) {
+    if (forcer || !$("ch-net").dataset.manuel) {
+      $("ch-net").value = Math.max(0, brut - tare);
+    }
+  }
+}
+$("ch-brut").addEventListener("input", function () { calculerNet(false); });
+$("ch-tare").addEventListener("input", function () { calculerNet(false); });
+$("ch-net").addEventListener("input", function () { this.dataset.manuel = "1"; });
+
+function viderFormulaire() {
+  ["ch-date","ch-heure","ch-pesee","ch-dsd","ch-vehicule","ch-client","ch-produit",
+   "ch-chantier","ch-commande","ch-operateur","ch-brut","ch-tare","ch-net"]
+    .forEach(function (id) { $(id).value = ""; });
+  delete $("ch-net").dataset.manuel;
+  photosEnCours = [];
+  afficherApercuPhotos();
+  idEnEdition = null;
+  $("titre-formulaire").textContent = "Ajouter un bon";
+  $("btn-valider").textContent = "✔ Valider / Ajouter le bon";
+  $("btn-annuler-edition").style.display = "none";
+  $("avert-formulaire").style.display = "none";
+  $("avert-ocr").style.display = "none";
+  $("ch-date").value = aujourdhuiISO();
+  var mnt = new Date();
+  $("ch-heure").value = String(mnt.getHours()).padStart(2, "0") + ":" + String(mnt.getMinutes()).padStart(2, "0");
+}
+
+$("btn-valider").addEventListener("click", function () {
+  var avert = $("avert-formulaire");
+  var date = $("ch-date").value;
+  var net = parseFloat($("ch-net").value);
+  if (!date) {
+    avert.textContent = "La date est obligatoire.";
+    avert.style.display = "block";
+    return;
+  }
+  if (!isFinite(net) || net <= 0) {
+    avert.textContent = "Le poids net (kg) est obligatoire (saisir brut + tare, ou net directement).";
+    avert.style.display = "block";
+    return;
+  }
+  avert.style.display = "none";
+
+  var bon = {
+    id: idEnEdition || (Date.now() + "-" + Math.random().toString(36).slice(2, 7)),
+    date: date,
+    heure: $("ch-heure").value,
+    numPesee: $("ch-pesee").value.trim(),
+    numDSD: $("ch-dsd").value.trim(),
+    vehicule: $("ch-vehicule").value.trim(),
+    client: $("ch-client").value.trim(),
+    produit: $("ch-produit").value.trim(),
+    chantier: $("ch-chantier").value.trim(),
+    refCommande: $("ch-commande").value.trim(),
+    operateur: $("ch-operateur").value.trim(),
+    brutKg: parseFloat($("ch-brut").value) || 0,
+    tareKg: parseFloat($("ch-tare").value) || 0,
+    netKg: net,
+    photos: photosEnCours.slice()
+  };
+
+  if (idEnEdition) {
+    var i = bons.findIndex(function (b) { return b.id === idEnEdition; });
+    if (i >= 0) bons[i] = bon; else bons.push(bon);
+  } else {
+    bons.push(bon);
+  }
+  if (!sauverBons()) return;
+
+  viderFormulaire();
+  majListesAuto();
+  montrerOnglet("bons");
+});
+
+$("btn-annuler-edition").addEventListener("click", function () {
+  viderFormulaire();
+  montrerOnglet("bons");
+});
+
+/* Listes de saisie rapide (datalist) alimentées par l'historique */
+function majListesAuto() {
+  [["vehicule","liste-vehicules"],["client","liste-clients"],["produit","liste-produits"],
+   ["chantier","liste-chantiers"],["operateur","liste-operateurs"]].forEach(function (paire) {
+    var vues = {};
+    var html = "";
+    bons.forEach(function (b) {
+      var v = b[paire[0]];
+      if (v && !vues[v]) { vues[v] = 1; html += '<option value="' + echapper(v) + '">'; }
+    });
+    $(paire[1]).innerHTML = html;
+  });
+}
+
+/* =====================================================================
+   LISTE DES BONS
+   ===================================================================== */
+$("recherche-bons").addEventListener("input", afficherListeBons);
+
+function bonsTriess() {
+  return bons.slice().sort(function (a, b) {
+    return (b.date + " " + (b.heure || "")).localeCompare(a.date + " " + (a.heure || ""));
+  });
+}
+
+function afficherListeBons() {
+  var zone = $("liste-bons");
+  var filtre = $("recherche-bons").value.trim().toLowerCase();
+  var liste = bonsTriess().filter(function (b) {
+    if (!filtre) return true;
+    return [b.client, b.produit, b.chantier, b.vehicule, b.numPesee, b.numDSD, b.operateur, b.refCommande, b.date]
+      .join(" ").toLowerCase().indexOf(filtre) >= 0;
+  });
+
+  if (liste.length === 0) {
+    zone.innerHTML = '<div class="carte"><p class="note">' +
+      (bons.length === 0
+        ? "Aucun bon enregistré. Appuyer sur « ➕ Ajouter » pour créer le premier bon."
+        : "Aucun bon ne correspond à la recherche.") + "</p></div>";
+    return;
+  }
+
+  zone.innerHTML = "";
+  liste.forEach(function (b) {
+    var carte = document.createElement("div");
+    carte.className = "carte bon-carte";
+    var detail =
+      (b.numPesee ? "Pesée <b>" + echapper(b.numPesee) + "</b> · " : "") +
+      (b.numDSD ? "DSD <b>" + echapper(b.numDSD) + "</b> · " : "") +
+      (b.vehicule ? "🚛 <b>" + echapper(b.vehicule) + "</b> · " : "") +
+      (b.client ? "Client <b>" + echapper(b.client) + "</b><br>" : "") +
+      (b.produit ? "Produit <b>" + echapper(b.produit) + "</b> · " : "") +
+      (b.chantier ? "Chantier <b>" + echapper(b.chantier) + "</b> · " : "") +
+      (b.refCommande ? "Cde <b>" + echapper(b.refCommande) + "</b> · " : "") +
+      (b.operateur ? "Op. <b>" + echapper(b.operateur) + "</b><br>" : "") +
+      "Brut " + fmtNombre(b.brutKg, 0) + " kg · Tare " + fmtNombre(b.tareKg, 0) + " kg";
+    carte.innerHTML =
+      '<div class="bon-entete">' +
+        "<div><b>" + dateFR(b.date) + "</b> " + echapper(b.heure || "") + "</div>" +
+        '<div class="net">' + fmtT(b.netKg) + " t net</div>" +
+      "</div>" +
+      '<div class="bon-detail">' + detail + "</div>" +
+      '<div class="mini-photos"></div>' +
+      '<div class="bon-actions">' +
+        '<button type="button" class="btn sec btn-modifier">✏ Modifier</button>' +
+        '<button type="button" class="btn danger btn-supprimer">🗑 Supprimer</button>' +
+      "</div>";
+
+    var miniPhotos = carte.querySelector(".mini-photos");
+    (b.photos || []).forEach(function (p) {
+      var img = document.createElement("img");
+      img.src = p;
+      img.alt = "Photo du bon";
+      img.addEventListener("click", function () { ouvrirVisionneuse(p); });
+      miniPhotos.appendChild(img);
+    });
+
+    carte.querySelector(".btn-modifier").addEventListener("click", function () { modifierBon(b.id); });
+    carte.querySelector(".btn-supprimer").addEventListener("click", function () {
+      if (confirm("Supprimer ce bon du " + dateFR(b.date) + " (" + fmtT(b.netKg) + " t) ?")) {
+        bons = bons.filter(function (x) { return x.id !== b.id; });
+        sauverBons();
+        afficherListeBons();
+      }
+    });
+    zone.appendChild(carte);
+  });
+}
+
+function modifierBon(id) {
+  var b = bons.find(function (x) { return x.id === id; });
+  if (!b) return;
+  viderFormulaire();
+  idEnEdition = id;
+  $("ch-date").value = b.date || "";
+  $("ch-heure").value = b.heure || "";
+  $("ch-pesee").value = b.numPesee || "";
+  $("ch-dsd").value = b.numDSD || "";
+  $("ch-vehicule").value = b.vehicule || "";
+  $("ch-client").value = b.client || "";
+  $("ch-produit").value = b.produit || "";
+  $("ch-chantier").value = b.chantier || "";
+  $("ch-commande").value = b.refCommande || "";
+  $("ch-operateur").value = b.operateur || "";
+  $("ch-brut").value = b.brutKg || "";
+  $("ch-tare").value = b.tareKg || "";
+  $("ch-net").value = b.netKg || "";
+  $("ch-net").dataset.manuel = "1";
+  photosEnCours = (b.photos || []).slice();
+  afficherApercuPhotos();
+  $("titre-formulaire").textContent = "Modifier le bon";
+  $("btn-valider").textContent = "✔ Enregistrer les modifications";
+  $("btn-annuler-edition").style.display = "block";
+  montrerOnglet("ajouter");
+}
+
+/* =====================================================================
+   CALCULS / STATISTIQUES
+   ===================================================================== */
+function filtrerParPeriode(debut, fin) {
+  return bons.filter(function (b) {
+    if (debut && b.date < debut) return false;
+    if (fin && b.date > fin) return false;
+    return true;
+  });
+}
+
+function grouperTonnes(liste, champ) {
+  var g = {};
+  liste.forEach(function (b) {
+    var cle = b[champ] || "(non renseigné)";
+    if (!g[cle]) g[cle] = { tonnes: 0, camions: 0 };
+    g[cle].tonnes += b.netKg / 1000;
+    g[cle].camions += 1;
+  });
+  return Object.keys(g).sort(function (a, b) { return g[b].tonnes - g[a].tonnes; })
+    .map(function (k) { return { nom: k, tonnes: g[k].tonnes, camions: g[k].camions }; });
+}
+
+/* Production moyenne t/h : pour chaque jour avec ≥ 2 bons horodatés,
+   tonnage du jour ÷ amplitude horaire (dernier − premier bon). */
+function productionMoyenneTh(liste) {
+  var jours = {};
+  liste.forEach(function (b) {
+    if (!b.heure) return;
+    if (!jours[b.date]) jours[b.date] = { tonnes: 0, min: b.heure, max: b.heure };
+    var j = jours[b.date];
+    j.tonnes += b.netKg / 1000;
+    if (b.heure < j.min) j.min = b.heure;
+    if (b.heure > j.max) j.max = b.heure;
+  });
+  var totT = 0, totH = 0;
+  Object.keys(jours).forEach(function (d) {
+    var j = jours[d];
+    var h = (heureEnMinutes(j.max) - heureEnMinutes(j.min)) / 60;
+    if (h > 0) { totT += j.tonnes; totH += h; }
+  });
+  return totH > 0 ? totT / totH : null;
+}
+function heureEnMinutes(h) {
+  var p = h.split(":");
+  return (parseInt(p[0], 10) || 0) * 60 + (parseInt(p[1], 10) || 0);
+}
+
+function sommeTonnes(liste) {
+  return liste.reduce(function (s, b) { return s + b.netKg / 1000; }, 0);
+}
+
+function statsGlobales(liste) {
+  var auj = aujourdhuiISO();
+  var d = new Date();
+  var lundi = new Date(d); lundi.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+  var lundiISO = lundi.getFullYear() + "-" + String(lundi.getMonth() + 1).padStart(2, "0") + "-" + String(lundi.getDate()).padStart(2, "0");
+  var moisISO = auj.slice(0, 7);
+  var anISO = auj.slice(0, 4);
+  var totalVenduToutes = sommeTonnes(bons);
+  return {
+    totalTonnes: sommeTonnes(liste),
+    camions: liste.length,
+    parClient: grouperTonnes(liste, "client"),
+    parProduit: grouperTonnes(liste, "produit"),
+    parChantier: grouperTonnes(liste, "chantier"),
+    tParH: productionMoyenneTh(liste),
+    stockEstime: params.stockInitial + params.productionTotale - totalVenduToutes,
+    jour: sommeTonnes(bons.filter(function (b) { return b.date === auj; })),
+    semaine: sommeTonnes(bons.filter(function (b) { return b.date >= lundiISO && b.date <= auj; })),
+    mois: sommeTonnes(bons.filter(function (b) { return b.date.slice(0, 7) === moisISO; })),
+    annee: sommeTonnes(bons.filter(function (b) { return b.date.slice(0, 4) === anISO; }))
+  };
+}
+
+function tableGroupe(titre, lignes) {
+  if (lignes.length === 0) return "";
+  var html = "<h3>" + titre + '</h3><div class="table-scroll"><table><thead><tr>' +
+    "<th></th><th class='num'>Camions</th><th class='num'>Tonnes</th></tr></thead><tbody>";
+  lignes.forEach(function (l) {
+    html += "<tr><td>" + echapper(l.nom) + '</td><td class="num">' + l.camions +
+      '</td><td class="num">' + fmtNombre(l.tonnes, 2) + "</td></tr>";
+  });
+  return html + "</tbody></table></div>";
+}
+
+$("btn-calculer").addEventListener("click", afficherStats);
+$("btn-stats-tout").addEventListener("click", function () {
+  $("stat-debut").value = "";
+  $("stat-fin").value = "";
+  afficherStats();
+});
+
+function afficherStats() {
+  var liste = filtrerParPeriode($("stat-debut").value, $("stat-fin").value);
+  var s = statsGlobales(liste);
+  var html =
+    '<div class="stats-grille">' +
+      carteStat(fmtNombre(s.totalTonnes, 2) + " t", "Total vendu (période)") +
+      carteStat(s.camions, "Camions (période)") +
+      carteStat(s.tParH == null ? "—" : fmtNombre(s.tParH, 1) + " t/h", "Production moyenne") +
+      carteStat(fmtNombre(s.stockEstime, 1) + " t", "Stock estimé") +
+      carteStat(fmtNombre(s.jour, 1) + " t", "Aujourd'hui") +
+      carteStat(fmtNombre(s.semaine, 1) + " t", "Cette semaine") +
+      carteStat(fmtNombre(s.mois, 1) + " t", "Ce mois") +
+      carteStat(fmtNombre(s.annee, 1) + " t", "Cette année") +
+    "</div>" +
+    '<div class="carte" style="margin-top:12px">' +
+      tableGroupe("Tonnes par client", s.parClient) +
+      tableGroupe("Tonnes par produit", s.parProduit) +
+      tableGroupe("Tonnes par chantier", s.parChantier) +
+      (liste.length === 0 ? '<p class="note">Aucun bon sur la période choisie.</p>' : "") +
+    "</div>";
+  $("zone-stats").innerHTML = html;
+}
+function carteStat(val, lib) {
+  return '<div class="stat"><div class="val">' + val + '</div><div class="lib">' + lib + "</div></div>";
+}
+
+/* =====================================================================
+   RAPPORT + EXPORT PDF / CSV
+   ===================================================================== */
+$("btn-generer-rapport").addEventListener("click", genererRapport);
+
+function genererRapport() {
+  var debut = $("rap-debut").value, fin = $("rap-fin").value;
+  var liste = filtrerParPeriode(debut, fin).sort(function (a, b) {
+    return (a.date + " " + (a.heure || "")).localeCompare(b.date + " " + (b.heure || ""));
+  });
+  var s = statsGlobales(liste);
+  var periode = (debut || fin)
+    ? "Période : " + (debut ? "du " + dateFR(debut) : "") + (fin ? " au " + dateFR(fin) : "")
+    : "Période : toutes les données";
+
+  var lignes = "";
+  liste.forEach(function (b) {
+    lignes += "<tr><td>" + dateFR(b.date) + " " + echapper(b.heure || "") + "</td>" +
+      "<td>" + echapper(b.numPesee) + "</td><td>" + echapper(b.numDSD) + "</td>" +
+      "<td>" + echapper(b.vehicule) + "</td><td>" + echapper(b.client) + "</td>" +
+      "<td>" + echapper(b.produit) + "</td><td>" + echapper(b.chantier) + "</td>" +
+      '<td class="num">' + fmtNombre(b.brutKg, 0) + '</td><td class="num">' + fmtNombre(b.tareKg, 0) +
+      '</td><td class="num">' + fmtNombre(b.netKg, 0) + "</td></tr>";
+  });
+
+  $("zone-rapport").innerHTML =
+    '<div class="rap-entete"><img src="assets/logo-tpf.png" alt="Logo TPF" onerror="this.style.display=\'none\'">' +
+      "<div><h1>Rapport de production — Concasseur</h1>" +
+      '<div class="rap-sous">Groupe TPF · ' + periode + " · édité le " + dateFR(aujourdhuiISO()) + "</div></div></div>" +
+    '<div class="stats-grille">' +
+      carteStat(fmtNombre(s.totalTonnes, 2) + " t", "Total vendu") +
+      carteStat(s.camions, "Camions") +
+      carteStat(s.tParH == null ? "—" : fmtNombre(s.tParH, 1) + " t/h", "Production moyenne") +
+      carteStat(fmtNombre(s.stockEstime, 1) + " t", "Stock estimé") +
+    "</div>" +
+    tableGroupe("Tonnes par client", s.parClient) +
+    tableGroupe("Tonnes par produit", s.parProduit) +
+    tableGroupe("Tonnes par chantier", s.parChantier) +
+    "<h3>Détail des bons (" + liste.length + ")</h3>" +
+    '<div class="table-scroll"><table><thead><tr><th>Date</th><th>Pesée</th><th>DSD</th><th>Véhicule</th>' +
+    "<th>Client</th><th>Produit</th><th>Chantier</th><th class='num'>Brut kg</th><th class='num'>Tare kg</th>" +
+    "<th class='num'>Net kg</th></tr></thead><tbody>" + lignes + "</tbody></table></div>" +
+    '<div class="rap-pied">Document généré par l\'application locale « Suivi Production Concasseur » — Groupe TPF. ' +
+    "Données saisies à partir des bons de pesée.</div>";
+}
+
+$("btn-export-pdf").addEventListener("click", function () {
+  if (!$("zone-rapport").querySelector("table")) genererRapport();
+  montrerOnglet("rapport");
+  setTimeout(function () { window.print(); }, 150);
+});
+
+$("btn-export-csv").addEventListener("click", function () {
+  var debut = $("rap-debut").value, fin = $("rap-fin").value;
+  var liste = filtrerParPeriode(debut, fin).sort(function (a, b) {
+    return (a.date + " " + (a.heure || "")).localeCompare(b.date + " " + (b.heure || ""));
+  });
+  var entetes = ["Date","Heure","NumPesee","NumDSD","Vehicule","Client","Produit","Chantier",
+                 "RefCommande","Operateur","BrutKg","TareKg","NetKg","NetTonnes"];
+  var lignes = [entetes.join(";")];
+  liste.forEach(function (b) {
+    lignes.push([
+      dateFR(b.date), b.heure, b.numPesee, b.numDSD, b.vehicule, b.client, b.produit, b.chantier,
+      b.refCommande, b.operateur, b.brutKg, b.tareKg, b.netKg, String(b.netKg / 1000).replace(".", ",")
+    ].map(champCSV).join(";"));
+  });
+  // BOM UTF-8 pour ouverture directe dans Excel
+  telecharger("﻿" + lignes.join("\r\n"), "bons-pesee-tpf-" + aujourdhuiISO() + ".csv", "text/csv;charset=utf-8");
+});
+
+function champCSV(v) {
+  var s = String(v == null ? "" : v);
+  return /[;"\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+}
+
+function telecharger(contenu, nomFichier, type) {
+  var blob = new Blob([contenu], { type: type });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url;
+  a.download = nomFichier;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(function () { URL.revokeObjectURL(url); }, 3000);
+}
+
+/* =====================================================================
+   PARAMÈTRES / SAUVEGARDE
+   ===================================================================== */
+$("btn-sauver-parametres").addEventListener("click", function () {
+  params.stockInitial = parseFloat($("par-stock-initial").value) || 0;
+  params.productionTotale = parseFloat($("par-production-totale").value) || 0;
+  sauverParams();
+  alert("Paramètres enregistrés.");
+});
+
+function afficherInfoStockage() {
+  var taille = 0;
+  try { taille = (localStorage.getItem(CLE_BONS) || "").length; } catch (e) {}
+  $("info-stockage").textContent = bons.length + " bon(s) enregistré(s) — environ " +
+    fmtNombre(taille / 1024 / 1024, 2) + " Mo utilisés dans le navigateur (limite ≈ 5 Mo). " +
+    "Penser à faire des sauvegardes JSON régulières.";
+}
+
+$("btn-export-sauvegarde").addEventListener("click", function () {
+  telecharger(JSON.stringify({ bons: bons, params: params }, null, 1),
+    "sauvegarde-tpf-concasseur-" + aujourdhuiISO() + ".json", "application/json");
+});
+
+$("entree-import").addEventListener("change", function () {
+  var f = this.files && this.files[0];
+  this.value = "";
+  if (!f) return;
+  var lecteur = new FileReader();
+  lecteur.onload = function () {
+    try {
+      var d = JSON.parse(lecteur.result);
+      if (!d || !Array.isArray(d.bons)) throw new Error("format");
+      if (!confirm("Restaurer " + d.bons.length + " bon(s) ? Les données actuelles seront remplacées.")) return;
+      bons = d.bons;
+      if (d.params) {
+        params.stockInitial = Number(d.params.stockInitial) || 0;
+        params.productionTotale = Number(d.params.productionTotale) || 0;
+      }
+      sauverBons(); sauverParams();
+      $("par-stock-initial").value = params.stockInitial;
+      $("par-production-totale").value = params.productionTotale;
+      majListesAuto();
+      afficherInfoStockage();
+      alert("Sauvegarde restaurée.");
+    } catch (e) {
+      alert("Fichier de sauvegarde invalide.");
+    }
+  };
+  lecteur.readAsText(f);
+});
+
+$("btn-tout-effacer").addEventListener("click", function () {
+  if (!confirm("Effacer TOUS les bons et paramètres ? Cette action est définitive.")) return;
+  if (!confirm("Confirmer une dernière fois : tout effacer ?")) return;
+  bons = [];
+  params = { stockInitial: 0, productionTotale: 0 };
+  try { localStorage.removeItem(CLE_BONS); localStorage.removeItem(CLE_PARAMS); } catch (e) {}
+  $("par-stock-initial").value = "";
+  $("par-production-totale").value = "";
+  afficherInfoStockage();
+  afficherListeBons();
+  alert("Toutes les données ont été effacées.");
+});
+
+/* Logo de secours si assets/logo-tpf.png est introuvable */
+$("logo-app").addEventListener("error", function () {
+  this.src = "data:image/svg+xml;utf8," + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 60"><rect width="200" height="60" fill="#0B5CA8"/>' +
+    '<text x="100" y="40" font-family="Arial" font-size="30" font-weight="900" fill="#fff" text-anchor="middle">TPF</text></svg>');
+});
+
+/* =====================================================================
+   DÉMARRAGE
+   ===================================================================== */
+chargerDonnees();
+$("par-stock-initial").value = params.stockInitial || "";
+$("par-production-totale").value = params.productionTotale || "";
+viderFormulaire();
+majListesAuto();
+afficherListeBons();
+</script>
+</body>
+</html>
