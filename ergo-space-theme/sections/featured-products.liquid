@@ -22,7 +22,7 @@
       {%- else -%}
         {%- for i in (1..section.settings.products_to_show) -%}
           <li>
-            {% render 'product-card', card_product: blank, placeholder_index: forloop.index %}
+            {% render 'product-card', placeholder_index: forloop.index %}
           </li>
         {%- endfor -%}
       {%- endif -%}
